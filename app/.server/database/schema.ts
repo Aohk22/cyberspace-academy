@@ -206,6 +206,35 @@ export const challenges = cyberspaceSchema.table('challenges', {
 	createdAt: timestamp('created_at').defaultNow().notNull(),
 })
 
+export const challengeQuizQuestions = cyberspaceSchema.table(
+	'challenge_quiz_questions',
+	{
+		id: integer().primaryKey().generatedAlwaysAsIdentity(),
+		challengeId: integer('challenge_id')
+			.notNull()
+			.references(() => challenges.id, { onDelete: 'cascade' }),
+		questionText: text('question_text').notNull(),
+		orderIndex: integer('order_index').notNull(),
+	},
+	(t) => [unique().on(t.challengeId, t.orderIndex)],
+)
+
+export const challengeQuizOptions = cyberspaceSchema.table(
+	'challenge_quiz_options',
+	{
+		id: integer().primaryKey().generatedAlwaysAsIdentity(),
+		questionId: integer('question_id')
+			.notNull()
+			.references(() => challengeQuizQuestions.id, {
+				onDelete: 'cascade',
+			}),
+		optionText: text('option_text').notNull(),
+		isCorrect: boolean('is_correct').notNull().default(false),
+		orderIndex: integer('order_index').notNull(),
+	},
+	(t) => [unique().on(t.questionId, t.orderIndex)],
+)
+
 export const tags = cyberspaceSchema.table('tags', {
 	id: integer().primaryKey().generatedAlwaysAsIdentity(),
 	name: varchar({ length: 255 }).notNull().unique(),
@@ -238,32 +267,6 @@ export const userChallenges = cyberspaceSchema.table(
 	(t) => [primaryKey({ columns: [t.userId, t.challengeId] })],
 )
 
-export const badges = cyberspaceSchema.table('badges', {
-	id: integer().primaryKey().generatedAlwaysAsIdentity(),
-	name: varchar({ length: 255 }).notNull(),
-	description: text().notNull(),
-	icon: varchar({ length: 50 }).notNull(),
-	rarity: varchar({ length: 20 }).notNull().default('common'),
-	criteriaType: varchar({ length: 50 }).notNull(),
-	criteriaValue: integer().notNull(),
-	criteriaMeta: varchar({ length: 50 }),
-	createdAt: timestamp('created_at').defaultNow().notNull(),
-})
-
-export const userBadges = cyberspaceSchema.table(
-	'user_badges',
-	{
-		userId: integer('user_id')
-			.notNull()
-			.references(() => users.id, { onDelete: 'cascade' }),
-		badgeId: integer('badge_id')
-			.notNull()
-			.references(() => badges.id, { onDelete: 'cascade' }),
-		awardedAt: timestamp('awarded_at').defaultNow().notNull(),
-	},
-	(t) => [primaryKey({ columns: [t.userId, t.badgeId] })],
-)
-
 export const passwordResetTokens = cyberspaceSchema.table(
 	'password_reset_tokens',
 	{
@@ -278,30 +281,54 @@ export const passwordResetTokens = cyberspaceSchema.table(
 	},
 )
 
+export const orders = cyberspaceSchema.table('orders', {
+	id: integer().primaryKey().generatedAlwaysAsIdentity(),
+	orderCode: integer('order_code').notNull().unique(),
+	userId: integer('user_id')
+		.notNull()
+		.references(() => users.id),
+	plan: varchar({ length: 50 }).notNull(),
+	amount: integer().notNull(),
+	status: varchar({ length: 50 }).notNull().default('PENDING'),
+	paymentLinkId: varchar('payment_link_id', { length: 255 }),
+	expiresAt: timestamp('expires_at'),
+	createdAt: timestamp('created_at').defaultNow().notNull(),
+	updatedAt: timestamp('updated_at'),
+})
+
+export const badges = cyberspaceSchema.table('badges', {
+	id: integer().primaryKey().generatedAlwaysAsIdentity(),
+	name: varchar({ length: 255 }).notNull(),
+	description: text().notNull(),
+	icon: varchar({ length: 255 }).notNull(),
+	rarity: varchar({ length: 50 }).notNull(),
+	criteriaType: varchar('criteriaType', { length: 50 }).notNull(),
+	criteriaValue: integer('criteria_value').notNull(),
+	criteriaMeta: text('criteriaMeta'),
+})
+
+export const userBadges = cyberspaceSchema.table(
+	'user_badges',
+	{
+		userId: integer('user_id')
+			.notNull()
+			.references(() => users.id),
+		badgeId: integer('badge_id')
+			.notNull()
+			.references(() => badges.id, { onDelete: 'cascade' }),
+		awardedAt: timestamp('awarded_at').defaultNow().notNull(),
+	},
+	(t) => [primaryKey({ columns: [t.userId, t.badgeId] })],
+)
+
 export const chatMessages = cyberspaceSchema.table(
 	'chat_messages',
 	{
-		id: integer().primaryKey().generatedAlwaysAsIdentity(),
 		userId: integer('user_id')
 			.notNull()
 			.references(() => users.id),
 		date: varchar({ length: 10 }).notNull(),
 		count: integer().notNull().default(0),
 	},
-	(t) => [unique().on(t.userId, t.date)],
+	(t) => [primaryKey({ columns: [t.userId, t.date] })],
 )
-
-export const orders = cyberspaceSchema.table('orders', {
-	id: integer().primaryKey().generatedAlwaysAsIdentity(),
-	orderCode: integer('order_code').notNull().unique(),
-	paymentLinkId: varchar('payment_link_id', { length: 255 }),
-	userId: integer('user_id')
-		.notNull()
-		.references(() => users.id),
-	plan: varchar({ length: 50 }).notNull(),
-	amount: integer().notNull(),
-	status: varchar({ length: 20 }).notNull().default('PENDING'),
-	expiresAt: timestamp('expires_at').notNull(),
-	createdAt: timestamp('created_at').defaultNow().notNull(),
-	updatedAt: timestamp('updated_at').defaultNow().notNull(),
-})
