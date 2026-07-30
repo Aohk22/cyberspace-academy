@@ -134,7 +134,7 @@ export default function Login({ actionData }: Route.ComponentProps) {
 									placeholder="name@company.com"
 									className="
 										w-full pl-12 pr-4 py-4 
-										bg-surface border border-ink 
+										bg-surface border border-hairline
 										rounded-2xl text-sm 
 										focus:bg-canvas focus:ring-2 
 										focus:ring-deep-green focus:border-deep-green 
@@ -170,7 +170,7 @@ export default function Login({ actionData }: Route.ComponentProps) {
 									placeholder="••••••••"
 									className="
 										w-full pl-12 pr-4 py-4 
-										bg-surface border border-ink 
+										bg-surface border border-hairline
 										rounded-2xl text-sm 
 										focus:bg-canvas focus:ring-2 
 										focus:ring-deep-green focus:border-deep-green 
@@ -186,7 +186,7 @@ export default function Login({ actionData }: Route.ComponentProps) {
 								name="remember"
 								id="remember"
 								className="
-									w-4 h-4 rounded border-ink bg-canvas 
+									w-4 h-4 rounded border-hairline bg-canvas 
 									text-deep-green focus:ring-deep-green
 								"
 							/>
@@ -245,7 +245,7 @@ export default function Login({ actionData }: Route.ComponentProps) {
 								type="button"
 								className="
 								flex items-center justify-center gap-2 py-3 border
-								border-ink rounded-xl text-sm font-bold text-ink
+								border-hairline rounded-xl text-sm font-bold text-ink
 								hover:bg-surface transition-colors
 							"
 							>
@@ -255,7 +255,7 @@ export default function Login({ actionData }: Route.ComponentProps) {
 								type="button"
 								className="
 								flex items-center justify-center gap-2 py-3 border 
-								border-ink rounded-xl text-sm font-bold text-ink
+								border-hairline rounded-xl text-sm font-bold text-ink
 								hover:bg-surface transition-colors
 							"
 							>

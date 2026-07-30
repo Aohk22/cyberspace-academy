@@ -3,10 +3,21 @@ import {
 	BookMarked,
 	CheckCircle2,
 	GraduationCap,
-	Star,
 	Users,
 } from 'lucide-react'
-import { Link, redirect, useLoaderData, useSearchParams } from 'react-router'
+import {
+	Area,
+	AreaChart,
+	Bar,
+	BarChart,
+	CartesianGrid,
+	ResponsiveContainer,
+	Tooltip,
+	XAxis,
+	YAxis,
+} from 'recharts'
+import { useState } from 'react'
+import { redirect, useLoaderData } from 'react-router'
 import { z } from 'zod'
 import { db } from '~/.server/database/connection'
 import { userContext } from '~/context'
@@ -27,64 +38,21 @@ const adminMetricsSchema = z.object({
 	totalEnrollments: z.coerce.number(),
 })
 
-const userRowSchema = z.object({
-	id: z.coerce.number(),
-	name: z.string(),
-	email: z.string(),
-	role: z.string(),
-})
+const dailyJoinsSchema = z.array(
+	z.object({ day: z.string(), count: z.coerce.number() }),
+)
 
-const userOptionSchema = z.object({
-	id: z.coerce.number(),
-	name: z.string(),
-})
+const topCoursesSchema = z.array(
+	z.object({
+		title: z.string(),
+		averageRating: z.coerce.number(),
+		reviewCount: z.coerce.number(),
+	}),
+)
 
-const userCompletionSchema = z.object({
-	courseId: z.coerce.number(),
-	title: z.string(),
-	completedLessons: z.coerce.number(),
-	totalLessons: z.coerce.number(),
-	completionRate: z.coerce.number(),
-})
-
-const courseRatingSchema = z.object({
-	id: z.coerce.number(),
-	title: z.string(),
-	averageRating: z.coerce.number().nullable(),
-	reviewCount: z.coerce.number(),
-})
-
-function formatPercent(value: number) {
-	return `${Math.round(value)}%`
-}
-
-function renderStars(rating: number) {
-	const full = Math.floor(rating)
-	const hasHalf = rating - full >= 0.3
-	const empty = 5 - full - (hasHalf ? 1 : 0)
-	return (
-		<span className="inline-flex items-center gap-0.5">
-			{Array.from({ length: full }, (_, i) => (
-				<Star
-					key={`full-${i}`}
-					className="h-3 w-3 fill-star text-star"
-				/>
-			))}
-			{hasHalf && (
-				<span className="relative h-3 w-3">
-					<Star className="absolute h-3 w-3 text-star" />
-					<Star
-						className="absolute h-3 w-3 fill-star text-star"
-						style={{ clipPath: 'inset(0 50% 0 0)' }}
-					/>
-				</span>
-			)}
-			{Array.from({ length: empty }, (_, i) => (
-				<Star key={`empty-${i}`} className="h-3 w-3 text-muted" />
-			))}
-		</span>
-	)
-}
+const billingSchema = z.array(
+	z.object({ day: z.string(), revenue: z.coerce.number(), orders: z.coerce.number() }),
+)
 
 function compactNumber(value: number) {
 	return new Intl.NumberFormat('en', {
@@ -93,7 +61,251 @@ function compactNumber(value: number) {
 	}).format(value)
 }
 
-function MetricCard({
+const RANGES = [
+	{ label: '7d', days: 7 },
+	{ label: '30d', days: 30 },
+	{ label: '90d', days: 90 },
+	{ label: 'All', days: Infinity },
+] as const
+
+function UsersJoinChart({
+	data,
+	range,
+	onRangeChange,
+}: {
+	data: { day: string; count: number }[]
+	range: number
+	onRangeChange: (days: number) => void
+}) {
+	const filtered = range === Infinity ? data : data.slice(-range)
+
+	return (
+		<div className="rounded-lg border border-hairline bg-surface p-4">
+			<div className="mb-3 flex items-center justify-between">
+				<p className="text-xs font-medium text-body-muted">
+					Users joined per day
+				</p>
+				<div className="flex gap-1">
+					{RANGES.map((r) => (
+						<button
+							key={r.label}
+							type="button"
+							onClick={() => onRangeChange(r.days)}
+							className={`rounded-md px-2 py-0.5 text-[11px] font-medium transition ${
+								range === r.days
+									? 'bg-deep-green/10 text-deep-green'
+									: 'text-muted hover:text-ink'
+							}`}
+						>
+							{r.label}
+						</button>
+					))}
+				</div>
+			</div>
+			<ResponsiveContainer width="100%" height={180}>
+				<AreaChart data={filtered} margin={{ top: 4, right: 8, left: -16, bottom: 0 }}>
+					<CartesianGrid strokeDasharray="3 3" className="stroke-hairline" vertical={false} />
+					<XAxis
+						dataKey="day"
+						tick={{ fontSize: 10, className: 'fill-muted' }}
+						tickLine={false}
+						axisLine={false}
+						tickFormatter={(d: string) =>
+							new Date(d).toLocaleDateString('en', { month: 'short', day: 'numeric' })
+						}
+						interval="preserveStartEnd"
+					/>
+					<YAxis
+						allowDecimals={false}
+						tick={{ fontSize: 10, className: 'fill-muted' }}
+						tickLine={false}
+						axisLine={false}
+					/>
+					<Tooltip
+						contentStyle={{
+							borderRadius: 6,
+							fontSize: 12,
+							border: '1px solid var(--hairline)',
+							background: 'var(--surface)',
+							boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
+						}}
+						labelFormatter={(label) =>
+							typeof label === 'string'
+								? new Date(label).toLocaleDateString('en', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
+								: label
+						}
+					/>
+					<Area
+						type="monotone"
+						dataKey="count"
+						stroke="var(--deep-green)"
+						fill="var(--deep-green)"
+						fillOpacity={0.1}
+						strokeWidth={2}
+						dot={false}
+						activeDot={{ r: 4, className: 'fill-deep-green stroke-surface stroke-2' }}
+					/>
+				</AreaChart>
+			</ResponsiveContainer>
+		</div>
+	)
+}
+
+function TopCoursesChart({
+	data,
+}: {
+	data: { title: string; averageRating: number; reviewCount: number }[]
+}) {
+	if (data.length === 0) {
+		return (
+			<div className="rounded-lg border border-hairline bg-surface p-4">
+				<p className="text-xs text-muted">No reviews yet</p>
+			</div>
+		)
+	}
+
+	return (
+		<div className="rounded-lg border border-hairline bg-surface p-4">
+			<p className="mb-3 text-xs font-medium text-body-muted">
+				Highest rated courses
+			</p>
+			<ResponsiveContainer width="100%" height={Math.max(120, data.length * 32)}>
+				<BarChart
+					data={data}
+					layout="vertical"
+					margin={{ top: 0, right: 32, left: 0, bottom: 0 }}
+				>
+					<CartesianGrid strokeDasharray="3 3" className="stroke-hairline" horizontal={false} />
+					<XAxis type="number" domain={[0, 5]} tick={{ fontSize: 10, className: 'fill-muted' }} tickLine={false} axisLine={false} />
+					<YAxis
+						type="category"
+						dataKey="title"
+						tick={{ fontSize: 10, className: 'fill-muted' }}
+						tickLine={false}
+						axisLine={false}
+						width={140}
+						tickFormatter={(t: string) => t.length > 22 ? t.slice(0, 20) + '…' : t}
+					/>
+					<Tooltip
+						contentStyle={{
+							borderRadius: 6,
+							fontSize: 12,
+							border: '1px solid var(--hairline)',
+							background: 'var(--surface)',
+							boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
+						}}
+						formatter={(value, _name, entry) => {
+							const p = entry?.payload as { reviewCount?: number }
+							const n = p?.reviewCount ?? 0
+							return [`${value} / 5 (${n} review${n === 1 ? '' : 's'})`, 'Rating']
+						}}
+					/>
+					<Bar
+						dataKey="averageRating"
+						fill="var(--deep-green)"
+						radius={[0, 3, 3, 0]}
+						barSize={16}
+					/>
+				</BarChart>
+			</ResponsiveContainer>
+		</div>
+	)
+}
+
+function formatVND(amount: number) {
+	if (amount >= 1_000_000) return `${(amount / 1_000_000).toFixed(1)}M`
+	if (amount >= 1_000) return `${(amount / 1_000).toFixed(0)}K`
+	return String(amount)
+}
+
+function BillingChart({
+	data,
+	range,
+	onRangeChange,
+}: {
+	data: { day: string; revenue: number; orders: number }[]
+	range: number
+	onRangeChange: (days: number) => void
+}) {
+	const filtered = range === Infinity ? data : data.slice(-range)
+	const totalRevenue = filtered.reduce((s, d) => s + d.revenue, 0)
+	const totalOrders = filtered.reduce((s, d) => s + d.orders, 0)
+
+	return (
+		<div className="rounded-lg border border-hairline bg-surface p-4">
+			<div className="mb-3 flex items-center justify-between">
+				<div>
+					<p className="text-xs font-medium text-body-muted">Revenue</p>
+					<p className="text-lg font-bold text-ink">{formatVND(totalRevenue)} VND</p>
+					<p className="text-[11px] text-muted">{totalOrders} order{totalOrders === 1 ? '' : 's'}</p>
+				</div>
+				<div className="flex gap-1">
+					{RANGES.map((r) => (
+						<button
+							key={r.label}
+							type="button"
+							onClick={() => onRangeChange(r.days)}
+							className={`rounded-md px-2 py-0.5 text-[11px] font-medium transition ${
+								range === r.days
+									? 'bg-purple/10 text-purple'
+									: 'text-muted hover:text-ink'
+							}`}
+						>
+							{r.label}
+						</button>
+					))}
+				</div>
+			</div>
+			<ResponsiveContainer width="100%" height={180}>
+				<AreaChart data={filtered} margin={{ top: 4, right: 8, left: -16, bottom: 0 }}>
+					<CartesianGrid strokeDasharray="3 3" className="stroke-hairline" vertical={false} />
+					<XAxis
+						dataKey="day"
+						tick={{ fontSize: 10, className: 'fill-muted' }}
+						tickLine={false}
+						axisLine={false}
+						tickFormatter={(d: string) =>
+							new Date(d).toLocaleDateString('en', { month: 'short', day: 'numeric' })
+						}
+						interval="preserveStartEnd"
+					/>
+					<YAxis
+						tick={{ fontSize: 10, className: 'fill-muted' }}
+						tickLine={false}
+						axisLine={false}
+						tickFormatter={(v: number) => formatVND(v)}
+					/>
+					<Tooltip
+						contentStyle={{
+							borderRadius: 6,
+							fontSize: 12,
+							border: '1px solid var(--hairline)',
+							background: 'var(--surface)',
+							boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
+						}}
+						labelFormatter={(label) =>
+							typeof label === 'string'
+								? new Date(label).toLocaleDateString('en', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
+								: label
+						}
+					/>
+					<Area
+						type="monotone"
+						dataKey="revenue"
+						stroke="var(--purple)"
+						fill="var(--purple)"
+						fillOpacity={0.1}
+						strokeWidth={2}
+						dot={false}
+						activeDot={{ r: 4, className: 'fill-purple stroke-surface stroke-2' }}
+					/>
+				</AreaChart>
+			</ResponsiveContainer>
+		</div>
+	)
+}
+
+function MetricRow({
 	label,
 	value,
 	icon: Icon,
@@ -107,15 +319,17 @@ function MetricCard({
 	meta: string
 }) {
 	return (
-		<div className="rounded-lg border border-hairline bg-surface p-2">
+		<div className="flex items-center gap-3 py-2">
 			<div
-				className={`flex h-6 w-6 items-center justify-center rounded-md ${tone}`}
+				className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${tone}`}
 			>
 				<Icon className="h-3.5 w-3.5" />
 			</div>
-			<p className="mt-1.5 text-[11px] font-medium text-ink">{label}</p>
-			<p className="mt-0.5 text-base font-bold text-ink">{value}</p>
-			<p className="mt-0.5 text-[10px] text-muted">{meta}</p>
+			<div className="min-w-0 flex-1">
+				<p className="text-xs text-body-muted">{label}</p>
+				<p className="text-sm font-semibold text-ink">{value}</p>
+			</div>
+			<p className="shrink-0 text-[11px] text-muted">{meta}</p>
 		</div>
 	)
 }
@@ -132,87 +346,67 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 
 	const url = new URL(request.url)
 	const created = url.searchParams.get('created')
-	const selectedUserId = url.searchParams.get('userId')
 
-	const [metricsResult, usersResult, allUsersResult, courseRatingsResult] =
-		await Promise.all([
-			db.execute(sql`
+	const [metricsResult, joinsResult, topCoursesResult, billingResult] = await Promise.all([
+		db.execute(sql`
 			SELECT
 				(SELECT COUNT(*) FROM users)::int AS "totalUsers",
 				(SELECT COUNT(*) FROM courses)::int AS "totalCourses",
 				(SELECT COUNT(*) FROM users_to_courses)::int AS "totalEnrollments"
 		`),
-			db.execute(sql`
-			SELECT id, name, email, role
+		db.execute(sql`
+			SELECT created_at::date AS day, COUNT(*)::int AS count
 			FROM users
-			ORDER BY id DESC
-			LIMIT 5
+			GROUP BY day
+			ORDER BY day
 		`),
-			db.execute(sql`
-			SELECT id, name FROM users ORDER BY name
+		db.execute(sql`
+			SELECT
+				c.title,
+				COALESCE(ROUND(AVG(r.rating)::numeric, 1), 0) AS "averageRating",
+				COUNT(r.id)::int AS "reviewCount"
+			FROM courses c
+			LEFT JOIN reviews r ON r.course_id = c.id
+			GROUP BY c.id, c.title
+			ORDER BY "averageRating" DESC, "reviewCount" DESC
+			LIMIT 10
 		`),
-			db.execute(sql`
-				SELECT
-					c.id,
-					c.title,
-					ROUND(AVG(r.rating)::numeric, 1) AS "averageRating",
-					COUNT(r.id)::int AS "reviewCount"
-				FROM courses c
-				LEFT JOIN reviews r ON r.course_id = c.id
-				GROUP BY c.id
-				ORDER BY c.title
-			`),
-		])
+		db.execute(sql`
+			SELECT created_at::date AS day,
+				COALESCE(SUM(amount)::int, 0) AS revenue,
+				COUNT(*)::int AS orders
+			FROM orders
+			WHERE status = 'PAID'
+			GROUP BY day
+			ORDER BY day
+		`),
+	])
 
-	let userCompletions: z.infer<typeof userCompletionSchema>[] = []
-	let selectedUserName = ''
+	const raw = dailyJoinsSchema.parse(joinsResult.rows)
+	const joinMap = new Map(raw.map((r) => [r.day, r.count]))
+	const firstJoin = raw.length > 0 ? new Date(raw[0].day) : new Date()
+	const today = new Date()
+	const dailyJoins: { day: string; count: number }[] = []
+	for (const d = new Date(firstJoin); d <= today; d.setDate(d.getDate() + 1)) {
+		const key = d.toISOString().slice(0, 10)
+		dailyJoins.push({ day: key, count: joinMap.get(key) ?? 0 })
+	}
 
-	if (selectedUserId) {
-		const [completionResult, nameResult] = await Promise.all([
-			db.execute(sql`
-				SELECT
-					c.id AS "courseId",
-					c.title,
-				COUNT(l.id)::int AS "totalLessons",
-				COUNT(CASE WHEN utl.completed = true THEN 1 END)::int AS "completedLessons",
-				CASE
-					WHEN COUNT(l.id) = 0 THEN 0
-						ELSE ROUND(
-							COUNT(CASE WHEN utl.completed = true THEN 1 END)::numeric
-							/ COUNT(l.id)::numeric
-							* 100
-						)
-					END AS "completionRate"
-				FROM courses c
-				JOIN users_to_courses utc ON utc.course_id = c.id AND utc.user_id = ${selectedUserId}
-				JOIN modules m ON m.course_id = c.id
-				JOIN lessons l ON l.module_id = m.id
-				LEFT JOIN users_to_lessons utl ON utl.lesson_id = l.id AND utl.user_id = utc.user_id
-				GROUP BY c.id
-				ORDER BY c.title
-			`),
-			db.execute(
-				sql`SELECT name FROM users WHERE id = ${selectedUserId}`,
-			),
-		])
-		userCompletions = z
-			.array(userCompletionSchema)
-			.parse(completionResult.rows)
-		if (nameResult.rows.length > 0) {
-			selectedUserName = (nameResult.rows[0] as { name: string }).name
-		}
+	const billingRaw = billingSchema.parse(billingResult.rows)
+	const billingMap = new Map(billingRaw.map((r) => [r.day, r]))
+	const firstBill = billingRaw.length > 0 ? new Date(billingRaw[0].day) : new Date()
+	const dailyBilling: { day: string; revenue: number; orders: number }[] = []
+	for (const d = new Date(firstBill); d <= today; d.setDate(d.getDate() + 1)) {
+		const key = d.toISOString().slice(0, 10)
+		const row = billingMap.get(key)
+		dailyBilling.push({ day: key, revenue: row?.revenue ?? 0, orders: row?.orders ?? 0 })
 	}
 
 	return {
 		metrics: adminMetricsSchema.parse(metricsResult.rows[0]),
-		recentUsers: z.array(userRowSchema).parse(usersResult.rows),
-		allUsers: z.array(userOptionSchema).parse(allUsersResult.rows),
-		courseRatings: z
-			.array(courseRatingSchema)
-			.parse(courseRatingsResult.rows),
-		userCompletions,
-		selectedUserId: selectedUserId || '',
-		selectedUserName,
+		dailyJoins,
+		topCourses: topCoursesSchema.parse(topCoursesResult.rows),
+		dailyBilling,
 		created: created === 'user',
 	}
 }
@@ -220,18 +414,16 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 export default function AdminDashboard() {
 	const {
 		metrics,
-		recentUsers,
-		allUsers,
-		courseRatings,
-		userCompletions,
-		selectedUserId,
-		selectedUserName,
+		dailyJoins,
+		dailyBilling,
+		topCourses,
 		created,
 	} = useLoaderData<typeof loader>()
-	const [searchParams, setSearchParams] = useSearchParams()
+	const [range, setRange] = useState(30)
+	const [billingRange, setBillingRange] = useState(30)
 
 	return (
-		<div className="space-y-6">
+		<div className="space-y-4">
 			{created ? (
 				<div className="flex items-center gap-2 rounded-lg border border-deep-green/30 bg-deep-green/10 px-3 py-2 text-xs text-deep-green">
 					<CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
@@ -239,22 +431,22 @@ export default function AdminDashboard() {
 				</div>
 			) : null}
 
-			<section className="grid grid-cols-1 gap-3 md:grid-cols-3">
-				<MetricCard
+			<section className="divide-y divide-hairline rounded-lg border border-hairline bg-surface px-4">
+				<MetricRow
 					label="Learners"
 					value={compactNumber(metrics.totalUsers)}
 					icon={Users}
 					tone="bg-purple/10 text-purple"
 					meta={`${metrics.totalEnrollments} enrollments`}
 				/>
-				<MetricCard
+				<MetricRow
 					label="Courses"
 					value={String(metrics.totalCourses)}
 					icon={BookMarked}
 					tone="bg-deep-green/10 text-deep-green"
 					meta="Total courses in platform"
 				/>
-				<MetricCard
+				<MetricRow
 					label="Tracked Lessons"
 					value={compactNumber(metrics.totalEnrollments)}
 					icon={GraduationCap}
@@ -263,199 +455,9 @@ export default function AdminDashboard() {
 				/>
 			</section>
 
-			<section className="rounded-lg border border-hairline bg-surface p-4">
-				<div className="mb-3 flex items-center justify-between gap-4">
-					<h2 className="text-sm font-semibold text-ink">
-						Course Ratings
-					</h2>
-					<Star className="h-4 w-4 text-star" />
-				</div>
-				<div className="overflow-x-auto">
-					<table className="w-full text-left text-xs">
-						<thead className="bg-soft-stone/50 text-[10px] uppercase tracking-widest text-muted">
-							<tr>
-								<th className="px-3 py-2">Course</th>
-								<th className="px-3 py-2">Rating</th>
-								<th className="px-3 py-2">Reviews</th>
-							</tr>
-						</thead>
-						<tbody className="divide-y divide-hairline">
-							{courseRatings.length > 0 ? (
-								courseRatings.map((c) => (
-									<tr key={c.id}>
-										<td className="max-w-48 px-3 py-2 font-medium text-ink truncate">
-											{c.title}
-										</td>
-										<td className="px-3 py-2">
-											{c.averageRating ? (
-												<div className="flex items-center gap-2">
-													{renderStars(
-														c.averageRating,
-													)}
-													<span className="text-ink">
-														{c.averageRating.toFixed(
-															1,
-														)}
-													</span>
-												</div>
-											) : (
-												<span className="text-muted">
-													No ratings
-												</span>
-											)}
-										</td>
-										<td className="px-3 py-2 text-ink">
-											{c.reviewCount}
-										</td>
-									</tr>
-								))
-							) : (
-								<tr>
-									<td
-										colSpan={3}
-										className="px-3 py-4 text-center text-muted"
-									>
-										No courses found.
-									</td>
-								</tr>
-							)}
-						</tbody>
-					</table>
-				</div>
-			</section>
-
-			<section className="grid grid-cols-1 gap-4 xl:grid-cols-[1.1fr_0.9fr]">
-				<div className="rounded-lg border border-hairline bg-surface p-4">
-					<div className="mb-3 flex items-center justify-between gap-4">
-						<h2 className="text-sm font-semibold text-ink">
-							Course Completion
-						</h2>
-						<Users className="h-4 w-4 text-deep-green" />
-					</div>
-					<div className="mb-3">
-						<select
-							value={selectedUserId}
-							onChange={(e) => {
-								const params = new URLSearchParams(searchParams)
-								if (e.target.value) {
-									params.set('userId', e.target.value)
-								} else {
-									params.delete('userId')
-								}
-								setSearchParams(params)
-							}}
-							className="w-full rounded-lg border border-hairline bg-soft-stone py-1.5 px-3 text-xs text-ink outline-none  focus:border-deep-green focus:ring-2 focus:ring-deep-green/20"
-						>
-							<option value="">Select a user...</option>
-							{allUsers.map((u) => (
-								<option key={u.id} value={u.id}>
-									{u.name}
-								</option>
-							))}
-						</select>
-					</div>
-					{selectedUserId ? (
-						<>
-							<p className="mb-3 text-xs text-ink">
-								Completion for{' '}
-								<span className="font-medium text-ink">
-									{selectedUserName}
-								</span>
-							</p>
-							{userCompletions.length > 0 ? (
-								<div className="space-y-3">
-									{userCompletions.map((course) => (
-										<div key={course.courseId}>
-											<div className="mb-1 flex items-center justify-between gap-4 text-xs">
-												<p className="min-w-0 truncate font-medium text-ink">
-													{course.title}
-												</p>
-												<span className="shrink-0 font-bold text-ink">
-													{formatPercent(
-														course.completionRate,
-													)}
-												</span>
-											</div>
-											<div className="h-1.5 overflow-hidden rounded-full bg-soft-stone">
-												<div
-													className="h-full rounded-full bg-primary"
-													style={{
-														width: `${Math.min(course.completionRate, 100)}%`,
-													}}
-												/>
-											</div>
-											<p className="mt-0.5 text-[10px] text-muted">
-												{course.completedLessons}/
-												{course.totalLessons} lessons
-												complete
-											</p>
-										</div>
-									))}
-								</div>
-							) : (
-								<p className="text-xs text-muted">
-									This user is not enrolled in any courses.
-								</p>
-							)}
-						</>
-					) : (
-						<p className="text-xs text-muted">
-							Select a user to view their per-course completion.
-						</p>
-					)}
-				</div>
-
-				<div className="rounded-lg border border-hairline bg-surface p-4">
-					<div className="mb-3 flex items-center justify-between gap-4">
-						<h2 className="text-sm font-semibold text-ink">
-							Recent Users
-						</h2>
-						<Users className="h-4 w-4 text-purple" />
-					</div>
-					<div className="overflow-hidden rounded-lg border border-hairline">
-						<table className="w-full text-left text-xs">
-							<thead className="bg-soft-stone/50 text-[10px] uppercase tracking-widest text-muted">
-								<tr>
-									<th className="px-3 py-2">Name</th>
-									<th className="px-3 py-2">Email</th>
-									<th className="px-3 py-2">Role</th>
-								</tr>
-							</thead>
-							<tbody className="divide-y divide-hairline">
-								{recentUsers.map((u) => (
-									<tr key={u.id}>
-										<td className="px-3 py-2 font-medium text-ink">
-											{u.name}
-										</td>
-										<td className="px-3 py-2 text-ink">
-											{u.email}
-										</td>
-										<td className="px-3 py-2">
-											<span
-												className={`inline-block rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
-													u.role === 'staff'
-														? 'bg-deep-green/10 text-deep-green'
-														: 'bg-hairline text-body-muted'
-												}`}
-											>
-												{u.role}
-											</span>
-										</td>
-									</tr>
-								))}
-							</tbody>
-						</table>
-					</div>
-					{recentUsers.length > 0 ? (
-						<Link
-							to="/admin/users"
-							className="mt-3 inline-flex text-xs font-medium text-deep-green hover:text-deep-green"
-						>
-							View all users &rarr;
-						</Link>
-					) : null}
-				</div>
-			</section>
+			<UsersJoinChart data={dailyJoins} range={range} onRangeChange={setRange} />
+			<BillingChart data={dailyBilling} range={billingRange} onRangeChange={setBillingRange} />
+			<TopCoursesChart data={topCourses} />
 		</div>
 	)
 }

@@ -7,11 +7,11 @@ INSERT INTO categories (id, name) VALUES
 (2, 'Cloud');
 
 -- Users
-INSERT INTO users (id, name, email, password, role) VALUES
-(1, 'Alice Johnson', 'alice@example.com', '$2b$10$L0JZezH14E1wHCrJykgFJey03QU2P1ysVfpIRWIbv5gm3Iar7/EL.', 'learner'),
-(2, 'Bob Smith', 'bob@example.com', 'hashed_password_2', 'learner'),
-(3, 'Carol White', 'carol@example.com', 'hashed_password_3', 'learner'),
-(4, 'Staff Admin', 'staff@example.com', '$2b$10$L0JZezH14E1wHCrJykgFJey03QU2P1ysVfpIRWIbv5gm3Iar7/EL.', 'staff');
+INSERT INTO users (id, name, email, password, role, created_at) VALUES
+(1, 'Alice Johnson', 'alice@example.com', '$2b$10$L0JZezH14E1wHCrJykgFJey03QU2P1ysVfpIRWIbv5gm3Iar7/EL.', 'learner', '2025-11-12 08:30:00'),
+(2, 'Bob Smith', 'bob@example.com', 'hashed_password_2', 'learner', '2026-01-25 14:15:00'),
+(3, 'Carol White', 'carol@example.com', 'hashed_password_3', 'learner', '2026-03-03 09:45:00'),
+(4, 'Staff Admin', 'staff@example.com', '$2b$10$L0JZezH14E1wHCrJykgFJey03QU2P1ysVfpIRWIbv5gm3Iar7/EL.', 'staff', '2025-06-20 11:00:00');
 
 -- Courses
 INSERT INTO courses (id, title, description, instructor, thumbnail, category_id, length) VALUES

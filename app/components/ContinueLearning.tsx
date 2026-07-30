@@ -9,7 +9,7 @@ export default function ContinueLearningCard({
 }) {
 	if (!course) {
 		return (
-			<section className="border border-ink border-dashed rounded-xl p-8 text-center">
+			<section className="border border-hairline border-dashed rounded-xl p-8 text-center">
 				<h2 className="text-lg font-semibold text-ink mb-1">
 					No courses in progress
 				</h2>
@@ -31,7 +31,7 @@ export default function ContinueLearningCard({
 		100
 	).toFixed(2)
 	return (
-		<div className="flex flex-col sm:flex-row gap-4 p-4 border border-ink rounded-xl">
+		<div className="flex flex-col sm:flex-row gap-4 p-4 border border-hairline rounded-xl">
 			<div className="w-full sm:w-48 aspect-video rounded-lg overflow-hidden relative group shrink-0">
 				<img
 					src={course.thumbnail}

@@ -19,7 +19,6 @@ import type { Route } from './+types/AdminCategories'
 export const handle = {
 	section: {
 		title: 'Categories',
-		subtitle: 'Organize courses by topic.',
 	},
 }
 

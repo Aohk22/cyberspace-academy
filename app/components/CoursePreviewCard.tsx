@@ -76,7 +76,7 @@ export default function CoursePreviewCard({
 	return (
 		<div
 			ref={cardRef}
-			className="bg-primary border border-hairline rounded-xl shadow-xl shadow-black/20 overflow-hidden"
+			className="bg-surface border border-hairline rounded-xl shadow-xl shadow-black/20 overflow-hidden"
 		>
 			<button
 				type="button"

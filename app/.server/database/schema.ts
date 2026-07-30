@@ -19,6 +19,7 @@ export const users = cyberspaceSchema.table('users', {
 	role: varchar({ length: 20 }).notNull().default('learner'),
 	achievementPoints: integer('achievement_points').notNull().default(0),
 	subscriptionEndsAt: timestamp('subscription_ends_at'),
+	createdAt: timestamp('created_at').defaultNow().notNull(),
 })
 
 export const reviews = cyberspaceSchema.table('reviews', {

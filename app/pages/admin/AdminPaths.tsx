@@ -1,6 +1,5 @@
 import { sql } from 'drizzle-orm'
 import {
-	Check,
 	CheckCircle2,
 	Loader2,
 	Pencil,
@@ -14,10 +13,8 @@ import {
 	Form,
 	Link,
 	redirect,
-	useActionData,
 	useFetcher,
 	useLoaderData,
-	useNavigation,
 } from 'react-router'
 import { z } from 'zod'
 import { db } from '~/.server/database/connection'
@@ -126,46 +123,52 @@ function formatDuration(minutes: number) {
 
 export default function AdminPaths() {
 	const { paths } = useLoaderData<typeof loader>()
-	const actionData = useActionData<typeof action>() as
-		| { error: string; success?: undefined }
-		| { success: true; error: null }
-		| undefined
-	const navigation = useNavigation()
-	const isSubmitting = navigation.state === 'submitting'
 
-	const [editingId, setEditingId] = useState<number | null>(null)
-	const editFetcher = useFetcher<typeof action>()
-	const editData = editFetcher.data as
+	const formFetcher = useFetcher<typeof action>()
+	const formData = formFetcher.data as
 		| { error: string; success?: undefined }
 		| { success: true; error: null }
 		| undefined
-	const editSubmitting = editFetcher.state === 'submitting'
+	const isSaving = formFetcher.state !== 'idle'
+
+	const [editPath, setEditPath] = useState<{
+		id: number
+		title: string
+		description: string | null
+		thumbnail: string | null
+	} | null>(null)
+	const isEditMode = editPath !== null
 
 	useEffect(() => {
-		if (editData?.success) {
-			setEditingId(null)
+		if (formData?.success) {
+			setEditPath(null)
 		}
-	}, [editData])
+	}, [formData])
+
+	function startEdit(p: { id: number; title: string; description: string | null; thumbnail: string | null }) {
+		setEditPath(p)
+	}
+
+	function cancelEdit() {
+		if (isSaving) return
+		setEditPath(null)
+	}
 
 	return (
 		<div className="space-y-4">
-			{actionData?.error ? (
-				<div className="rounded-lg border border-rose/30 bg-rose/10 px-3 py-2 text-xs text-rose">
-					{actionData.error}
-				</div>
-			) : null}
-			{actionData?.success ? (
-				<div className="flex items-center gap-2 rounded-lg border border-deep-green/30 bg-deep-green/10 px-3 py-2 text-xs text-deep-green">
-					<CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
-					<span>Learning path saved.</span>
-				</div>
-			) : null}
-
-			<Form
+			<formFetcher.Form
 				method="POST"
+				key={editPath?.id ?? 'create'}
 				className="rounded-lg border border-hairline bg-surface p-4 space-y-3"
 			>
-				<input type="hidden" name="intent" value="create" />
+				<input
+					type="hidden"
+					name="intent"
+					value={isEditMode ? 'update' : 'create'}
+				/>
+				{isEditMode && (
+					<input type="hidden" name="id" value={editPath.id} />
+				)}
 				<div className="space-y-1">
 					<label
 						htmlFor="title"
@@ -178,8 +181,9 @@ export default function AdminPaths() {
 						name="title"
 						type="text"
 						required
+						defaultValue={editPath?.title}
 						placeholder="e.g. Security Foundations"
-						className="w-full rounded-lg border border-hairline bg-soft-stone py-1.5 px-3 text-xs text-ink placeholder-muted outline-none  focus:border-deep-green focus:ring-2 focus:ring-deep-green/20"
+						className="w-full rounded-lg border border-hairline bg-soft-stone py-1.5 px-3 text-xs text-ink placeholder-muted outline-none focus:border-deep-green focus:ring-2 focus:ring-deep-green/20"
 					/>
 				</div>
 				<div className="space-y-1">
@@ -193,8 +197,9 @@ export default function AdminPaths() {
 						id="description"
 						name="description"
 						type="text"
+						defaultValue={editPath?.description ?? ''}
 						placeholder="Optional description"
-						className="w-full rounded-lg border border-hairline bg-soft-stone py-1.5 px-3 text-xs text-ink placeholder-muted outline-none  focus:border-deep-green focus:ring-2 focus:ring-deep-green/20"
+						className="w-full rounded-lg border border-hairline bg-soft-stone py-1.5 px-3 text-xs text-ink placeholder-muted outline-none focus:border-deep-green focus:ring-2 focus:ring-deep-green/20"
 					/>
 				</div>
 				<div className="space-y-1">
@@ -208,23 +213,40 @@ export default function AdminPaths() {
 						id="thumbnail"
 						name="thumbnail"
 						type="text"
+						defaultValue={editPath?.thumbnail ?? ''}
 						placeholder="Optional image URL"
-						className="w-full rounded-lg border border-hairline bg-soft-stone py-1.5 px-3 text-xs text-ink placeholder-muted outline-none  focus:border-deep-green focus:ring-2 focus:ring-deep-green/20"
+						className="w-full rounded-lg border border-hairline bg-soft-stone py-1.5 px-3 text-xs text-ink placeholder-muted outline-none focus:border-deep-green focus:ring-2 focus:ring-deep-green/20"
 					/>
 				</div>
-				<button
-					type="submit"
-					disabled={isSubmitting}
-					className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-deep-green px-3 py-1.5 text-xs font-bold text-on-dark hover:brightness-110 disabled:opacity-60"
-				>
-					{isSubmitting ? (
-						<Loader2 className="h-3.5 w-3.5 animate-spin" />
-					) : (
-						<Plus className="h-3.5 w-3.5" />
+				<div className="flex items-center gap-2">
+					<button
+						type="submit"
+						disabled={isSaving}
+						className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-deep-green px-3 py-1.5 text-xs font-bold text-on-dark hover:brightness-110 disabled:opacity-60"
+					>
+						{isSaving ? (
+							<Loader2 className="h-3.5 w-3.5 animate-spin" />
+						) : isEditMode ? (
+							<CheckCircle2 className="h-3.5 w-3.5" />
+						) : (
+							<Plus className="h-3.5 w-3.5" />
+						)}
+						{isSaving ? 'Saving...' : isEditMode ? 'Apply' : 'Create Path'}
+					</button>
+					{isEditMode && (
+						<button
+							type="button"
+							onClick={cancelEdit}
+							className="rounded-lg border border-hairline px-3 py-1.5 text-xs font-semibold text-ink hover:bg-soft-stone"
+						>
+							Cancel
+						</button>
 					)}
-					Create Path
-				</button>
-			</Form>
+				</div>
+				{formData?.error && (
+					<p className="text-[10px] text-rose">{formData.error}</p>
+				)}
+			</formFetcher.Form>
 
 			<div className="overflow-hidden rounded-lg border border-hairline">
 				<table className="w-full text-left text-xs">
@@ -237,158 +259,70 @@ export default function AdminPaths() {
 						</tr>
 					</thead>
 					<tbody className="divide-y divide-hairline">
-						{paths.map((path) =>
-							editingId === path.id ? (
-								<tr key={path.id}>
-									<td colSpan={4} className="px-3 py-2">
-										<editFetcher.Form
+						{paths.map((path) => (
+							<tr key={path.id}>
+								<td className="px-3 py-2">
+									<Link
+										to={`/admin/paths/${path.id}`}
+										className="font-medium text-ink hover:text-deep-green"
+									>
+										{path.title}
+									</Link>
+									{path.description ? (
+										<p className="text-[10px] text-muted mt-0.5 leading-tight">
+											{path.description}
+										</p>
+									) : null}
+								</td>
+								<td className="px-3 py-2 text-muted">
+									{path.coursesCount}
+								</td>
+								<td className="px-3 py-2 text-muted">
+									{formatDuration(path.totalDuration)}
+								</td>
+								<td className="px-3 py-2">
+									<div className="flex items-center justify-end gap-1">
+										<button
+											type="button"
+											onClick={() => startEdit(path)}
+											className="rounded-lg p-1.5 text-muted hover:bg-hairline/20 hover:text-body-muted"
+											title="Edit"
+										>
+											<Pencil className="h-3.5 w-3.5" />
+										</button>
+										<Form
 											method="POST"
-											className="flex flex-wrap items-end gap-3"
+											onSubmit={(e) => {
+												if (
+													!window.confirm(
+														`Delete path "${path.title}"?`,
+													)
+												) {
+													e.preventDefault()
+												}
+											}}
 										>
 											<input
 												type="hidden"
 												name="intent"
-												value="update"
+												value="delete"
 											/>
 											<input
 												type="hidden"
 												name="id"
 												value={path.id}
 											/>
-											<div className="space-y-1">
-												<label className="text-[10px] font-semibold text-ink">
-													Title
-												</label>
-												<input
-													name="title"
-													defaultValue={path.title}
-													required
-													className="w-44 rounded-lg border border-hairline bg-soft-stone py-1.5 px-2 text-xs text-ink placeholder-muted outline-none  focus:border-deep-green focus:ring-2 focus:ring-deep-green/20"
-												/>
-											</div>
-											<div className="space-y-1">
-												<label className="text-[10px] font-semibold text-ink">
-													Description
-												</label>
-												<input
-													name="description"
-													defaultValue={
-														path.description ?? ''
-													}
-													className="w-44 rounded-lg border border-hairline bg-soft-stone py-1.5 px-2 text-xs text-ink placeholder-muted outline-none  focus:border-deep-green focus:ring-2 focus:ring-deep-green/20"
-												/>
-											</div>
-											<div className="space-y-1">
-												<label className="text-[10px] font-semibold text-ink">
-													Thumbnail URL
-												</label>
-												<input
-													name="thumbnail"
-													defaultValue={
-														path.thumbnail ?? ''
-													}
-													className="w-44 rounded-lg border border-hairline bg-soft-stone py-1.5 px-2 text-xs text-ink placeholder-muted outline-none  focus:border-deep-green focus:ring-2 focus:ring-deep-green/20"
-												/>
-											</div>
-											<div className="flex items-center gap-1 pb-1">
-												<button
-													type="submit"
-													disabled={editSubmitting}
-													className="rounded-lg p-1.5 text-deep-green  hover:bg-deep-green/10 disabled:opacity-50"
-													title="Save"
-												>
-													{editSubmitting ? (
-														<Loader2 className="h-3.5 w-3.5 animate-spin" />
-													) : (
-														<Check className="h-3.5 w-3.5" />
-													)}
-												</button>
-												<button
-													type="button"
-													onClick={() =>
-														setEditingId(null)
-													}
-													className="rounded-lg p-1.5 text-muted  hover:bg-hairline/20 hover:text-body-muted"
-													title="Cancel"
-												>
-													<X className="h-3.5 w-3.5" />
-												</button>
-											</div>
-											{editData?.error ? (
-												<span className="w-full text-[10px] text-rose">
-													{editData.error}
-												</span>
-											) : null}
-										</editFetcher.Form>
-									</td>
-								</tr>
-							) : (
-								<tr key={path.id}>
-									<td className="px-3 py-2">
-										<Link
-											to={`/admin/paths/${path.id}`}
-											className="font-medium text-ink hover:text-deep-green "
-										>
-											{path.title}
-										</Link>
-										{path.description ? (
-											<p className="text-[10px] text-muted mt-0.5 leading-tight">
-												{path.description}
-											</p>
-										) : null}
-									</td>
-									<td className="px-3 py-2 text-muted">
-										{path.coursesCount}
-									</td>
-									<td className="px-3 py-2 text-muted">
-										{formatDuration(path.totalDuration)}
-									</td>
-									<td className="px-3 py-2">
-										<div className="flex items-center justify-end gap-1">
 											<button
-												type="button"
-												onClick={() =>
-													setEditingId(path.id)
-												}
-												className="rounded-lg p-1.5 text-muted  hover:bg-hairline/20 hover:text-body-muted"
-												title="Edit"
+												type="submit"
+												className="rounded-lg p-1.5 text-muted hover:bg-error/10 hover:text-error"
 											>
-												<Pencil className="h-3.5 w-3.5" />
+												<Trash2 className="h-3.5 w-3.5" />
 											</button>
-											<Form
-												method="POST"
-												onSubmit={(e) => {
-													if (
-														!window.confirm(
-															`Delete path "${path.title}"?`,
-														)
-													) {
-														e.preventDefault()
-													}
-												}}
-											>
-												<input
-													type="hidden"
-													name="intent"
-													value="delete"
-												/>
-												<input
-													type="hidden"
-													name="id"
-													value={path.id}
-												/>
-												<button
-													type="submit"
-													className="rounded-lg p-1.5 text-muted  hover:bg-error/10 hover:text-error"
-												>
-													<Trash2 className="h-3.5 w-3.5" />
-												</button>
-											</Form>
-										</div>
-									</td>
-								</tr>
-							),
-						)}
+										</Form>
+									</div>
+								</td>
+							</tr>
+						))}
 						{paths.length === 0 ? (
 							<tr>
 								<td

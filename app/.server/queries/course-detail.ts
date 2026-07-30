@@ -41,12 +41,22 @@ const courseDetailsGroupedSchema = courseSchema.extend({
 
 export type CourseDetails = z.infer<typeof courseDetailsGroupedSchema>
 
+const reviewRowSchema = z.object({
+	id: z.coerce.number(),
+	userId: z.coerce.number(),
+	courseId: z.coerce.number(),
+	content: z.string(),
+	rating: z.coerce.number(),
+	userName: z.string().nullable(),
+})
+
 export type CourseDetailResult = {
 	enrolled: boolean
 	course: CourseDetails
 	averageRating: number | null
 	reviewCount: number
 	studentCount: number
+	topReviews: z.infer<typeof reviewRowSchema>[]
 }
 
 export async function getCourseDetailData(
@@ -147,7 +157,7 @@ export async function getCourseDetailData(
 
 	const course = z.parse(courseDetailsGroupedSchema, flatten)
 
-	const [reviewStats, studentCountResult] = await Promise.all([
+	const [reviewStats, studentCountResult, topReviewsResult] = await Promise.all([
 		db.execute(sql`
 			SELECT
 				ROUND(AVG(r.rating)::numeric, 1) AS "averageRating",
@@ -160,6 +170,20 @@ export async function getCourseDetailData(
 			FROM users_to_courses
 			WHERE course_id = ${courseId}
 		`),
+		db.execute(sql`
+			SELECT
+				r.id,
+				r.user_id AS "userId",
+				r.course_id AS "courseId",
+				r.content,
+				r.rating,
+				u.name AS "userName"
+			FROM reviews r
+			LEFT JOIN users u ON r.user_id = u.id
+			WHERE r.course_id = ${courseId}
+			ORDER BY r.rating DESC, r.id DESC
+			LIMIT 3
+		`),
 	])
 
 	const averageRating = (
@@ -171,6 +195,7 @@ export async function getCourseDetailData(
 	const studentCount = Number(
 		(studentCountResult.rows[0] as { count: number }).count,
 	)
+	const topReviews = z.array(reviewRowSchema).parse(topReviewsResult.rows)
 
 	return {
 		enrolled,
@@ -178,5 +203,6 @@ export async function getCourseDetailData(
 		averageRating: averageRating ? Number(averageRating) : null,
 		reviewCount,
 		studentCount,
+		topReviews,
 	}
 }

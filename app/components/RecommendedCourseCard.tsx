@@ -14,8 +14,8 @@ export default function RecommendedCourseCard({
 	return (
 		<Link
 			key={course.id}
-			to={`/course/${course.id}`}
-			className="group flex gap-3 p-3 border border-ink rounded-xl hover:border-hairline transition-colors"
+			to={`/courses/${course.id}`}
+			className="group flex gap-3 p-3 border border-hairline rounded-xl hover:border-hairline transition-colors"
 		>
 			<div className="w-20 h-14 shrink-0 rounded-lg overflow-hidden">
 				<img

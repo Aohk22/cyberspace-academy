@@ -1,7 +1,6 @@
 import { Outlet, Link, useLocation, useLoaderData } from 'react-router'
 import {
 	LayoutDashboard,
-	GraduationCap,
 	Settings,
 	Zap,
 	SquarePen,
@@ -10,6 +9,7 @@ import {
 	Users,
 	BookMarked,
 	Book,
+	BookOpen,
 	Receipt,
 	SquareTerminal,
 	Moon,
@@ -37,13 +37,12 @@ const userNavItems: NavItem[] = [
 	{ label: 'Challenges', href: '/challenges', icon: SquareTerminal },
 	{ label: 'Courses', href: '/courses', icon: Book },
 	{ label: 'Learning Paths', href: '/learning-path', icon: Map },
-	{ label: 'Achievements', href: '/achievements', icon: GraduationCap },
 	{ label: 'Settings', href: '/settings', icon: Settings },
 ]
 
 const staffNavItems: NavItem[] = [
 	{ label: 'Admin Panel', href: '/admin', icon: LayoutDashboard },
-	{ label: 'Course Builder', href: '/course-builder', icon: SquarePen },
+	{ label: 'Courses', href: '/admin/courses', icon: BookOpen },
 	{ label: 'Users', href: '/users', icon: Users },
 	{ label: 'Categories', href: '/categories', icon: BookMarked },
 	{ label: 'Payments', href: '/admin/payments', icon: Receipt },
@@ -68,6 +67,10 @@ export default function MainLayout() {
 	const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
 
 	const canUseAI = user.role !== 'learner'
+
+	useEffect(() => {
+		setActiveLink(location.pathname)
+	}, [location.pathname])
 
 	useEffect(() => {
 		function onOpenPricing() {
@@ -141,41 +144,6 @@ export default function MainLayout() {
 		)
 	}
 
-	function SubscriptionCard() {
-		return (
-			<div className="mx-2 my-1">
-				<div
-					className="
-				group relative overflow-hidden
-				p-4 rounded-xl
-				bg-deep-green
-				hover:shadow-lg hover:shadow-deep-green/20
-				transition-all duration-200
-				"
-				>
-					<div className="relative z-10">
-						<div className="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center mb-3">
-							<Zap className="w-5 h-5 text-on-dark" />
-						</div>
-						<p className="font-bold text-on-dark text-sm mb-1">
-							Go Pro
-						</p>
-						<p className="text-[10px] text-body-muted mb-3">
-							Unlock all premium courses and certificates.
-						</p>
-						<button
-							onClick={() => setIsPricingOpen(true)}
-							className="w-full py-2 bg-surface text-deep-green rounded-xl text-xs font-bold transition-all hover:brightness-110 active:scale-[0.97]"
-						>
-							Upgrade Now
-						</button>
-					</div>
-					<div className="absolute -bottom-4 -right-4 w-16 h-16 bg-white/10 rounded-full group-hover:scale-150 transition-transform duration-500"></div>
-				</div>
-			</div>
-		)
-	}
-
 	return (
 		<div
 			data-theme={theme}
@@ -189,7 +157,7 @@ export default function MainLayout() {
 		>
 			<aside
 				className={`
-				relative flex-col border-r
+				relative flex-col border-r border-hairline
 				h-full
 				bg-surface
 				text-ink
@@ -218,28 +186,35 @@ export default function MainLayout() {
 					</div>
 				</div>
 
-				<nav className="flex-1 mt-3">
-					{userNavItems.map((item) => (
-						<NavItem
-							nav={item}
-							locked={
-								item.href === '/learning-path' &&
-								!can(user, 'accessLearningPaths')
-							}
-						/>
-					))}
+				<nav className="flex-1 flex flex-col mt-3">
+					<div>
+						{userNavItems.map((item) => (
+							<NavItem
+								nav={item}
+								locked={
+									item.href === '/learning-path' &&
+									!can(user, 'accessLearningPaths')
+								}
+							/>
+						))}
+
+						{user && can(user, 'admin') && (
+							<>
+								<hr className="my-3 border-t border-black" />
+
+								{staffNavItems.map((item) => (
+									<NavItem nav={item} />
+								))}
+							</>
+						)}
+					</div>
 
 					{user && can(user, 'admin') && (
-						<>
+						<div className="mt-auto">
 							<hr className="my-3 border-t border-black" />
-
-							{staffNavItems.map((item) => (
-								<NavItem nav={item} />
-							))}
-						</>
+							<NavItem nav={{ label: 'Course Builder', href: '/course-builder', icon: SquarePen }} />
+						</div>
 					)}
-
-					{user.role === 'learner' && <SubscriptionCard />}
 				</nav>
 
 				<button
@@ -271,6 +246,17 @@ export default function MainLayout() {
 					bg-surface
 				"
 				>
+					{user.role === 'learner' && (
+						<button
+							type="button"
+							onClick={() => setIsPricingOpen(true)}
+							className="flex items-center gap-1.5 px-3 py-1.5 bg-deep-green text-on-dark rounded-lg text-xs font-bold hover:brightness-110 transition-all"
+						>
+							<Zap className="w-3.5 h-3.5" />
+							Go Pro
+						</button>
+					)}
+
 					<button
 						type="button"
 						onClick={toggleTheme}

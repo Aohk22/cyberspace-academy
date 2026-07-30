@@ -45,6 +45,8 @@ export default [
 				layout('./routes/admin-protected.tsx', [
 					route('admin', './pages/admin/AdminDashboard.tsx'),
 
+					route('admin/courses', './pages/admin/AdminCourses.tsx'),
+
 					route('course-builder', './pages/CourseBuilder.tsx'),
 					route(
 						'course-builder/:courseId/lessons/:lessonId',
@@ -56,10 +58,9 @@ export default [
 					),
 
 					route('users', './pages/admin/AdminUsers.tsx'),
-					route('users/new', './pages/admin/AdminCreateUser.tsx'),
 					route(
-						'users/:userId/edit',
-						'./pages/admin/AdminUserEdit.tsx',
+						'users/:userId',
+						'./pages/admin/AdminUserDetail.tsx',
 					),
 
 					route('categories', './pages/admin/AdminCategories.tsx'),

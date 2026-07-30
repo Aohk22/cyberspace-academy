@@ -17,6 +17,7 @@ import {
 	Star,
 	ChevronRight,
 	Send,
+	Loader2,
 } from 'lucide-react'
 import { userContext } from '~/context'
 import type { Route } from './+types/CourseDetail'
@@ -122,7 +123,14 @@ function CourseDetailInner({
 	data: CourseDetailResult
 	currentUserId: number
 }) {
-	const { enrolled, course, averageRating, reviewCount, studentCount } = data
+	const {
+		enrolled,
+		course,
+		averageRating,
+		reviewCount,
+		studentCount,
+		topReviews,
+	} = data
 	const navigation = useNavigation()
 	const modules = course.modules
 	const lessonsCount = modules.reduce(
@@ -359,8 +367,17 @@ function CourseDetailInner({
 									}
 									className="flex items-center gap-2 px-4 py-2 bg-deep-green text-on-dark rounded-xl text-sm font-bold hover:brightness-110 transition-all disabled:opacity-50"
 								>
-									<Send className="w-4 h-4" />
-									Submit Review
+									{reviewFetcher.state === 'submitting' ? (
+										<>
+											<Loader2 className="w-4 h-4 animate-spin" />
+											Submitting...
+										</>
+									) : (
+										<>
+											<Send className="w-4 h-4" />
+											Submit Review
+										</>
+									)}
 								</button>
 							</div>
 						</reviewFetcher.Form>
@@ -434,6 +451,44 @@ function CourseDetailInner({
 						<p className="text-sm text-ink">
 							Enroll in this course to leave a review.
 						</p>
+					</div>
+				</div>
+			)}
+
+			{/* Top Reviews */}
+			{topReviews.length > 0 && (
+				<div className="space-y-4">
+					<h2 className="text-2xl font-bold text-ink">
+						Top Reviews
+					</h2>
+					<div className="grid gap-4">
+						{topReviews.map((review) => (
+							<div
+								key={review.id}
+								className="bg-surface border border-hairline rounded-xl p-5 space-y-2"
+							>
+								<div className="flex items-center justify-between">
+									<p className="text-sm font-semibold text-ink">
+										{review.userName ?? 'Anonymous'}
+									</p>
+									<div className="flex items-center gap-0.5">
+										{[1, 2, 3, 4, 5].map((star) => (
+											<Star
+												key={star}
+												className={`w-4 h-4 ${
+													star <= review.rating
+														? 'fill-coral text-coral'
+														: 'text-muted'
+												}`}
+											/>
+										))}
+									</div>
+								</div>
+								<p className="text-sm text-ink leading-relaxed">
+									{review.content}
+								</p>
+							</div>
+						))}
 					</div>
 				</div>
 			)}

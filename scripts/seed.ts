@@ -35,6 +35,7 @@ const USERS = [
 		password:
 			'$2b$10$L0JZezH14E1wHCrJykgFJey03QU2P1ysVfpIRWIbv5gm3Iar7/EL.',
 		role: 'learner' as const,
+		createdAt: new Date('2025-11-12T08:30:00Z'),
 	},
 	{
 		id: 2,
@@ -42,6 +43,7 @@ const USERS = [
 		email: 'bob@example.com',
 		password: 'hashed_password_2',
 		role: 'learner' as const,
+		createdAt: new Date('2026-01-25T14:15:00Z'),
 	},
 	{
 		id: 3,
@@ -49,6 +51,7 @@ const USERS = [
 		email: 'carol@example.com',
 		password: 'hashed_password_3',
 		role: 'learner' as const,
+		createdAt: new Date('2026-03-03T09:45:00Z'),
 	},
 	{
 		id: 4,
@@ -57,6 +60,7 @@ const USERS = [
 		password:
 			'$2b$10$L0JZezH14E1wHCrJykgFJey03QU2P1ysVfpIRWIbv5gm3Iar7/EL.',
 		role: 'staff' as const,
+		createdAt: new Date('2025-06-20T11:00:00Z'),
 	},
 ]
 
@@ -562,6 +566,167 @@ Review forms, APIs, uploads, cookies, third-party scripts, admin tools, and infr
 
 This lightweight threat-modeling habit reveals risk before code reaches production.`,
 		moduleId: 8,
+	},
+	{
+		id: 63,
+		title: 'DNS and Web Security',
+		length: 900,
+		contentMd: `# DNS and Web Security
+
+The Domain Name System translates human-readable hostnames into IP addresses. Every web request begins with a DNS lookup, making it a critical part of the attack surface.
+
+## How DNS affects security
+
+- DNS responses can be spoofed if the resolver does not validate them
+- An attacker who controls DNS can redirect traffic to a malicious server
+- DNS queries are often visible to network observers unless encrypted
+
+## Hardening DNS
+
+Use DNSSEC to validate that responses come from the authoritative server. Encrypted transports such as DNS-over-HTTPS or DNS-over-TLS prevent passive observation and tampering. Always validate that the hostname in a TLS certificate matches the intended domain rather than trusting DNS alone.`,
+		moduleId: 7,
+	},
+	{
+		id: 64,
+		title: 'Web APIs and the REST Model',
+		length: 960,
+		contentMd: `# Web APIs and the REST Model
+
+Modern web applications rely on APIs to exchange data between clients and servers. REST is a common architectural style that uses standard HTTP methods to manipulate resources.
+
+## Security considerations for APIs
+
+- Each endpoint must validate its own input and enforce authorization
+- Rate limiting prevents abuse and brute-force attempts
+- Authentication tokens should be short-lived and scoped to the minimum needed
+- Avoid exposing internal IDs or implementation details in responses
+
+## Common API vulnerabilities
+
+APIs often expose more than intended. Review each endpoint to confirm it requires the correct method, validates content type, rejects unexpected fields, and returns only the data the client is authorized to see. Apply the same security controls to internal APIs used by your own frontend.`,
+		moduleId: 7,
+	},
+	{
+		id: 65,
+		title: 'The Same-Origin Policy',
+		length: 1080,
+		contentMd: `# The Same-Origin Policy
+
+The same-origin policy is a browser security mechanism that restricts how documents and scripts from one origin can interact with resources from another origin. It is the foundation of web security isolation.
+
+## What defines an origin
+
+An origin is defined by the scheme (protocol), hostname, and port. Changing any of these creates a different origin. By default, a page on one origin cannot read the response of a request sent to another origin.
+
+## Exceptions to the policy
+
+- Cross-Origin Resource Sharing (CORS) allows servers to explicitly opt in to cross-origin requests
+- Script tags can load JavaScript from any origin, which is why XSS is so dangerous
+- Form submissions can be sent cross-origin, which enables CSRF attacks
+- The document.domain property can be set to relax the policy for subdomains, but this is deprecated
+
+## CORS headers
+
+The server controls cross-origin access through headers such as Access-Control-Allow-Origin. A restrictive CORS policy only permits specific trusted origins. Never rely on the Origin header alone for authentication decisions, because it can be spoofed in non-browser clients.`,
+		moduleId: 8,
+	},
+	{
+		id: 66,
+		title: 'Security Headers',
+		length: 960,
+		contentMd: `# Security Headers
+
+HTTP response headers tell the browser how to behave when handling a page. Setting the right headers reduces the damage from many common attacks.
+
+## Important security headers
+
+- Content-Security-Policy: controls which sources the browser may load scripts, styles, and other resources from
+- Strict-Transport-Security: forces all communication to use HTTPS
+- X-Content-Type-Options: prevents MIME type sniffing
+- X-Frame-Options: prevents the page from being embedded in frames (clickjacking defense)
+- Referrer-Policy: controls how much referrer information is sent with requests
+- Permissions-Policy: restricts which browser APIs and features the page may use
+
+## Defense in depth
+
+Security headers do not fix broken application logic, but they add a protective layer that limits what an attacker can do even when a vulnerability exists. Audit your headers with tools that check for missing or misconfigured values and add them early in the development process.`,
+		moduleId: 8,
+	},
+	{
+		id: 67,
+		title: 'Command Injection',
+		length: 1080,
+		contentMd: `# Command Injection
+
+Command injection occurs when user input is passed unsafely to a system shell. An attacker can execute arbitrary commands on the server, escalate privileges, or move laterally through the network.
+
+## How it works
+
+Applications sometimes call shell commands to process files, convert formats, or interact with system utilities. If the input is concatenated into a command string without sanitization, an attacker can break out of the intended command using shell metacharacters.
+
+## Primary prevention
+
+Avoid passing user input to the shell entirely. When shell execution is unavoidable, use an API that accepts arguments as separate parameters rather than building a command string. Validate input against a strict allowlist of expected values, escape shell metacharacters only as a last resort, and run the application with the minimum OS privileges needed.
+
+Never assume that input from an API, admin interface, or internal service is safe from command injection.`,
+		moduleId: 9,
+	},
+	{
+		id: 68,
+		title: 'NoSQL Injection',
+		length: 960,
+		contentMd: `# NoSQL Injection
+
+NoSQL databases store and query data using formats such as JSON or BSON. Although the query syntax is different from SQL, injection is still possible when untrusted input reaches query operators.
+
+## How NoSQL injection works
+
+Attackers inject operator objects such as $gt, $ne, or $regex into query conditions, changing the query's logic. A login bypass, for example, might use a $ne operator to match any non-null password value.
+
+## Defending against NoSQL injection
+
+Use the query builder or object-mapping layer provided by the database driver rather than constructing raw query objects. Validate that input values have the expected type before they reach a query. Apply the same least-privilege database permissions used for SQL databases. An ORM or ODM does not make injection impossible if it allows raw query construction to bypass its safeguards.`,
+		moduleId: 9,
+	},
+	{
+		id: 69,
+		title: 'Server-Side Request Forgery (SSRF)',
+		length: 1080,
+		contentMd: `# Server-Side Request Forgery (SSRF)
+
+SSRF occurs when an attacker controls the URL a server requests. The server makes requests from an internal network, so an SSRF can access cloud metadata services, internal APIs, or databases that are not exposed to the internet.
+
+## Common targets
+
+- Cloud instance metadata endpoints to steal credentials
+- Internal load balancers and health endpoints to probe the network
+- Local files using the file:// protocol when the fetching library supports it
+- Internal databases or caching layers on localhost
+
+## Prevention strategies
+
+Restrict the schemes and hosts the application may request to a known allowlist. Block or disable access to private and link-local IP ranges before making the request. Use a dedicated network segment or proxy for outbound requests and authenticate access to internal services. Never pass user input directly into a URL-fetching function without validating the destination first.`,
+		moduleId: 10,
+	},
+	{
+		id: 70,
+		title: 'XXE Attacks',
+		length: 960,
+		contentMd: `# XXE Attacks
+
+XML External Entity (XXE) injection occurs when an XML parser processes external entity references defined in the document. This can expose internal files, trigger denial of service, or enable SSRF through the parser.
+
+## What attackers can do
+
+- Read local files such as /etc/passwd or application configuration
+- Perform port scans from the server by making the parser connect to internal hosts
+- Trigger denial of service through entity expansion attacks
+- Bypass authentication or access controls when the parser runs with elevated privileges
+
+## Defending against XXE
+
+Disable external entity processing and DTD loading in the XML parser configuration. If XML is not required for the feature, prefer JSON or another format that lacks entities. When XML is unavoidable, use a library that is configured safely by default and test that entity injection returns an error rather than processed content.`,
+		moduleId: 10,
 	},
 	{
 		id: 18,
@@ -1628,6 +1793,778 @@ async function seed() {
 			correctAnswer: 'default deny',
 			orderIndex: 0,
 			options: [],
+		},
+		// --- Course 4: Web Security Fundamentals ---
+		{
+			lessonIndex: 13, // "From URL to Web Page"
+			type: 'multiple_choice' as const,
+			questionText:
+				'What is the first step a browser takes after a user enters a URL?',
+			correctAnswer: null,
+			orderIndex: 0,
+			options: [
+				{
+					optionText: 'Resolve the hostname via DNS',
+					isCorrect: true,
+				},
+				{
+					optionText: 'Send an HTTP request',
+					isCorrect: false,
+				},
+				{
+					optionText: 'Render the HTML response',
+					isCorrect: false,
+				},
+				{
+					optionText: 'Establish a TCP connection',
+					isCorrect: false,
+				},
+			],
+		},
+		{
+			lessonIndex: 14, // "HTTP Requests and Responses"
+			type: 'multiple_choice' as const,
+			questionText:
+				'Which HTTP method should never be used to change server state?',
+			correctAnswer: null,
+			orderIndex: 0,
+			options: [
+				{ optionText: 'GET', isCorrect: true },
+				{ optionText: 'POST', isCorrect: false },
+				{ optionText: 'PUT', isCorrect: false },
+				{ optionText: 'DELETE', isCorrect: false },
+			],
+		},
+		{
+			lessonIndex: 15, // "HTTPS and Transport Security"
+			type: 'multiple_choice' as const,
+			questionText:
+				'What does TLS provide beyond encrypting data in transit?',
+			correctAnswer: null,
+			orderIndex: 0,
+			options: [
+				{
+					optionText: 'Server authentication and integrity verification',
+					isCorrect: true,
+				},
+				{
+					optionText: 'Faster page load times',
+					isCorrect: false,
+				},
+				{
+					optionText: 'Automatic password generation',
+					isCorrect: false,
+				},
+				{
+					optionText: 'Protection against SQL injection',
+					isCorrect: false,
+				},
+			],
+		},
+		{
+			lessonIndex: 16, // "CIA Triad and Attack Surfaces"
+			type: 'multiple_choice' as const,
+			questionText: 'What does the letter I stand for in the CIA triad?',
+			correctAnswer: null,
+			orderIndex: 0,
+			options: [
+				{ optionText: 'Integrity', isCorrect: true },
+				{ optionText: 'Infrastructure', isCorrect: false },
+				{ optionText: 'Identity', isCorrect: false },
+				{ optionText: 'Injection', isCorrect: false },
+			],
+		},
+		{
+			lessonIndex: 17, // "DNS and Web Security"
+			type: 'multiple_choice' as const,
+			questionText:
+				'Which technology validates that DNS responses have not been tampered with?',
+			correctAnswer: null,
+			orderIndex: 0,
+			options: [
+				{ optionText: 'DNSSEC', isCorrect: true },
+				{ optionText: 'DDoS protection', isCorrect: false },
+				{ optionText: 'Load balancing', isCorrect: false },
+				{ optionText: 'Caching', isCorrect: false },
+			],
+		},
+		{
+			lessonIndex: 18, // "Web APIs and the REST Model"
+			type: 'multiple_choice' as const,
+			questionText:
+				'What should every API endpoint do before processing input?',
+			correctAnswer: null,
+			orderIndex: 0,
+			options: [
+				{
+					optionText: 'Validate input and enforce authorization',
+					isCorrect: true,
+				},
+				{
+					optionText: 'Log the request to a file',
+					isCorrect: false,
+				},
+				{
+					optionText: 'Convert all data to XML',
+					isCorrect: false,
+				},
+				{
+					optionText: 'Send a confirmation email',
+					isCorrect: false,
+				},
+			],
+		},
+		{
+			lessonIndex: 19, // "The Same-Origin Policy"
+			type: 'flag' as const,
+			questionText:
+				'What three components define a web origin? (answer as three words separated by spaces, e.g. "word1 word2 word3")',
+			correctAnswer: 'scheme hostname port',
+			orderIndex: 0,
+			options: [],
+		},
+		{
+			lessonIndex: 20, // "Security Headers"
+			type: 'multiple_choice' as const,
+			questionText:
+				'Which HTTP header controls which sources the browser may load scripts and styles from?',
+			correctAnswer: null,
+			orderIndex: 0,
+			options: [
+				{
+					optionText: 'Content-Security-Policy',
+					isCorrect: true,
+				},
+				{
+					optionText: 'Strict-Transport-Security',
+					isCorrect: false,
+				},
+				{
+					optionText: 'X-Frame-Options',
+					isCorrect: false,
+				},
+				{
+					optionText: 'Referrer-Policy',
+					isCorrect: false,
+				},
+			],
+		},
+		// --- Course 5: Hands-On Web Attacks & Defenses ---
+		{
+			lessonIndex: 25, // "SQL Injection Explained"
+			type: 'multiple_choice' as const,
+			questionText:
+				'What is the primary defense against SQL injection?',
+			correctAnswer: null,
+			orderIndex: 0,
+			options: [
+				{
+					optionText: 'Parameterized queries',
+					isCorrect: true,
+				},
+				{
+					optionText: 'Input length limits',
+					isCorrect: false,
+				},
+				{
+					optionText: 'Base64 encoding',
+					isCorrect: false,
+				},
+				{
+					optionText: 'HTTPS encryption',
+					isCorrect: false,
+				},
+			],
+		},
+		{
+			lessonIndex: 26, // "Preventing SQL Injection"
+			type: 'flag' as const,
+			questionText:
+				'What principle dictates that a database account should have only the permissions it requires? (two words)',
+			correctAnswer: 'least privilege',
+			orderIndex: 0,
+			options: [],
+		},
+		{
+			lessonIndex: 27, // "Cross-Site Scripting"
+			type: 'multiple_choice' as const,
+			questionText:
+				'Which cookie attribute prevents client-side JavaScript from accessing the cookie?',
+			correctAnswer: null,
+			orderIndex: 0,
+			options: [
+				{ optionText: 'HttpOnly', isCorrect: true },
+				{ optionText: 'Secure', isCorrect: false },
+				{ optionText: 'SameSite', isCorrect: false },
+				{ optionText: 'Domain', isCorrect: false },
+			],
+		},
+		{
+			lessonIndex: 28, // "CSRF and Layered Defenses"
+			type: 'multiple_choice' as const,
+			questionText:
+				'What is a standard defense against cross-site request forgery?',
+			correctAnswer: null,
+			orderIndex: 0,
+			options: [
+				{
+					optionText: 'Unpredictable anti-CSRF tokens',
+					isCorrect: true,
+				},
+				{
+					optionText: 'Disabling JavaScript',
+					isCorrect: false,
+				},
+				{
+					optionText: 'Using only GET requests',
+					isCorrect: false,
+				},
+				{
+					optionText: 'Shortening the URL',
+					isCorrect: false,
+				},
+			],
+		},
+		{
+			lessonIndex: 21, // "Command Injection"
+			type: 'multiple_choice' as const,
+			questionText:
+				'What is the most effective way to prevent command injection?',
+			correctAnswer: null,
+			orderIndex: 0,
+			options: [
+				{
+					optionText: 'Avoid passing user input to the shell',
+					isCorrect: true,
+				},
+				{
+					optionText: 'Use longer command strings',
+					isCorrect: false,
+				},
+				{
+					optionText: 'Block all network traffic',
+					isCorrect: false,
+				},
+				{
+					optionText: 'Enable verbose logging',
+					isCorrect: false,
+				},
+			],
+		},
+		{
+			lessonIndex: 22, // "NoSQL Injection"
+			type: 'flag' as const,
+			questionText:
+				'What MongoDB operator can be injected to bypass authentication by matching any non-null value? (include the $ sign)',
+			correctAnswer: '$ne',
+			orderIndex: 0,
+			options: [],
+		},
+		{
+			lessonIndex: 23, // "Server-Side Request Forgery (SSRF)"
+			type: 'multiple_choice' as const,
+			questionText:
+				'What does SSRF stand for?',
+			correctAnswer: null,
+			orderIndex: 0,
+			options: [
+				{
+					optionText: 'Server-Side Request Forgery',
+					isCorrect: true,
+				},
+				{
+					optionText: 'Secure Socket Relay Function',
+					isCorrect: false,
+				},
+				{
+					optionText: 'Server State Recovery Framework',
+					isCorrect: false,
+				},
+				{
+					optionText: 'System Security Review Form',
+					isCorrect: false,
+				},
+			],
+		},
+		{
+			lessonIndex: 24, // "XXE Attacks"
+			type: 'multiple_choice' as const,
+			questionText:
+				'What is the most reliable defense against XXE attacks?',
+			correctAnswer: null,
+			orderIndex: 0,
+			options: [
+				{
+					optionText: 'Disable external entity processing in the XML parser',
+					isCorrect: true,
+				},
+				{
+					optionText: 'Use longer XML tag names',
+					isCorrect: false,
+				},
+				{
+					optionText: 'Validate XML against a DTD',
+					isCorrect: false,
+				},
+				{
+					optionText: 'Compress the XML payload',
+					isCorrect: false,
+				},
+			],
+		},
+		// --- Course 6: Secure Web Development Practices ---
+		{
+			lessonIndex: 29, // "Authentication Done Safely"
+			type: 'multiple_choice' as const,
+			questionText:
+				'What should be used to store passwords securely?',
+			correctAnswer: null,
+			orderIndex: 0,
+			options: [
+				{
+					optionText: 'A dedicated password-hashing function with a salt',
+					isCorrect: true,
+				},
+				{
+					optionText: 'Reversible encryption with a server key',
+					isCorrect: false,
+				},
+				{
+					optionText: 'A fast hash like SHA-256 without salt',
+					isCorrect: false,
+				},
+				{
+					optionText: 'Plaintext and protect the database',
+					isCorrect: false,
+				},
+			],
+		},
+		{
+			lessonIndex: 30, // "Secure Session Management"
+			type: 'multiple_choice' as const,
+			questionText:
+				'When should a session identifier be regenerated?',
+			correctAnswer: null,
+			orderIndex: 0,
+			options: [
+				{
+					optionText: 'After login and privilege changes',
+					isCorrect: true,
+				},
+				{
+					optionText: 'Every time a page is loaded',
+					isCorrect: false,
+				},
+				{
+					optionText: 'Only when the user logs out',
+					isCorrect: false,
+				},
+				{
+					optionText: 'Never, the original ID must stay the same',
+					isCorrect: false,
+				},
+			],
+		},
+		{
+			lessonIndex: 31, // "Input Validation and Output Encoding"
+			type: 'flag' as const,
+			questionText:
+				'What process prevents data from becoming executable syntax in its destination context? (two words)',
+			correctAnswer: 'output encoding',
+			orderIndex: 0,
+			options: [],
+		},
+		{
+			lessonIndex: 32, // "OWASP Top 10 in Practice"
+			type: 'multiple_choice' as const,
+			questionText:
+				'What is the main purpose of the OWASP Top 10?',
+			correctAnswer: null,
+			orderIndex: 0,
+			options: [
+				{
+					optionText: 'Raise awareness of common web risks',
+					isCorrect: true,
+				},
+				{
+					optionText: 'Provide a complete security architecture',
+					isCorrect: false,
+				},
+				{
+					optionText: 'Replace threat modeling',
+					isCorrect: false,
+				},
+				{
+					optionText: 'Certify applications as secure',
+					isCorrect: false,
+				},
+			],
+		},
+		// --- Course 7: Cryptography Basics ---
+		{
+			lessonIndex: 33, // "What Encryption Provides"
+			type: 'multiple_choice' as const,
+			questionText:
+				'What is the primary security goal of encryption?',
+			correctAnswer: null,
+			orderIndex: 0,
+			options: [
+				{
+					optionText: 'Protect confidentiality',
+					isCorrect: true,
+				},
+				{
+					optionText: 'Guarantee availability',
+					isCorrect: false,
+				},
+				{
+					optionText: 'Ensure non-repudiation',
+					isCorrect: false,
+				},
+				{
+					optionText: 'Authenticate the sender',
+					isCorrect: false,
+				},
+			],
+		},
+		{
+			lessonIndex: 34, // "Symmetric and Asymmetric Cryptography"
+			type: 'multiple_choice' as const,
+			questionText:
+				'Which type of cryptography uses a public and private key pair?',
+			correctAnswer: null,
+			orderIndex: 0,
+			options: [
+				{
+					optionText: 'Asymmetric cryptography',
+					isCorrect: true,
+				},
+				{
+					optionText: 'Symmetric cryptography',
+					isCorrect: false,
+				},
+				{
+					optionText: 'Hash functions',
+					isCorrect: false,
+				},
+				{
+					optionText: 'Steganography',
+					isCorrect: false,
+				},
+			],
+		},
+		{
+			lessonIndex: 35, // "Hash Functions and Passwords"
+			type: 'multiple_choice' as const,
+			questionText:
+				'What property must a secure cryptographic hash provide?',
+			correctAnswer: null,
+			orderIndex: 0,
+			options: [
+				{
+					optionText: 'Resistance to finding collisions',
+					isCorrect: true,
+				},
+				{
+					optionText: 'Reversibility with a key',
+					isCorrect: false,
+				},
+				{
+					optionText: 'Variable-length output',
+					isCorrect: false,
+				},
+				{
+					optionText: 'Compression of large files',
+					isCorrect: false,
+				},
+			],
+		},
+		{
+			lessonIndex: 36, // "Integrity, Authenticity, and Trust"
+			type: 'flag' as const,
+			questionText:
+				'What cryptographic primitive proves integrity and authenticity between parties that share a secret? (abbreviation)',
+			correctAnswer: 'MAC',
+			orderIndex: 0,
+			options: [],
+		},
+		// --- Course 8: Cryptographic Algorithms in Practice ---
+		{
+			lessonIndex: 37, // "AES and Authenticated Encryption"
+			type: 'multiple_choice' as const,
+			questionText:
+				'Which AES mode provides both encryption and integrity verification?',
+			correctAnswer: null,
+			orderIndex: 0,
+			options: [
+				{
+					optionText: 'AES-GCM',
+					isCorrect: true,
+				},
+				{
+					optionText: 'AES-ECB',
+					isCorrect: false,
+				},
+				{
+					optionText: 'AES-CBC',
+					isCorrect: false,
+				},
+				{
+					optionText: 'AES-CTR',
+					isCorrect: false,
+				},
+			],
+		},
+		{
+			lessonIndex: 38, // "RSA and Safe Key Usage"
+			type: 'multiple_choice' as const,
+			questionText:
+				'Which padding scheme should be used with RSA for encryption?',
+			correctAnswer: null,
+			orderIndex: 0,
+			options: [
+				{ optionText: 'OAEP', isCorrect: true },
+				{ optionText: 'PKCS#1 v1.5', isCorrect: false },
+				{ optionText: 'PSS', isCorrect: false },
+				{ optionText: 'Zero padding', isCorrect: false },
+			],
+		},
+		{
+			lessonIndex: 39, // "SHA and Message Digests"
+			type: 'flag' as const,
+			questionText:
+				'What SHA variant is considered the minimum secure choice for collision-sensitive applications today? (e.g. SHA-X)',
+			correctAnswer: 'SHA-256',
+			orderIndex: 0,
+			options: [],
+		},
+		{
+			lessonIndex: 40, // "Digital Signatures"
+			type: 'multiple_choice' as const,
+			questionText:
+				'What does a digital signature provide beyond what a hash alone offers?',
+			correctAnswer: null,
+			orderIndex: 0,
+			options: [
+				{
+					optionText: 'Evidence of the signer identity',
+					isCorrect: true,
+				},
+				{
+					optionText: 'Faster computation',
+					isCorrect: false,
+				},
+				{
+					optionText: 'Data compression',
+					isCorrect: false,
+				},
+				{
+					optionText: 'Larger digest size',
+					isCorrect: false,
+				},
+			],
+		},
+		{
+			lessonIndex: 41, // "Certificates and Public Key Infrastructure"
+			type: 'multiple_choice' as const,
+			questionText:
+				'What does a TLS certificate primarily bind a public key to?',
+			correctAnswer: null,
+			orderIndex: 0,
+			options: [
+				{
+					optionText: 'A domain name or subject identity',
+					isCorrect: true,
+				},
+				{
+					optionText: 'An IP address only',
+					isCorrect: false,
+				},
+				{
+					optionText: 'The server operating system',
+					isCorrect: false,
+				},
+				{
+					optionText: 'A database connection string',
+					isCorrect: false,
+				},
+			],
+		},
+		// --- Course 9: Applied Crypto for Web & Apps ---
+		{
+			lessonIndex: 42, // "TLS for Web Applications"
+			type: 'multiple_choice' as const,
+			questionText:
+				'What should never be disabled in a TLS client?',
+			correctAnswer: null,
+			orderIndex: 0,
+			options: [
+				{
+					optionText: 'Certificate verification',
+					isCorrect: true,
+				},
+				{
+					optionText: 'Session resumption',
+					isCorrect: false,
+				},
+				{
+					optionText: 'HTTP/2 support',
+					isCorrect: false,
+				},
+				{
+					optionText: 'Cipher suite negotiation',
+					isCorrect: false,
+				},
+			],
+		},
+		{
+			lessonIndex: 43, // "JWT Signing and Validation"
+			type: 'flag' as const,
+			questionText:
+				'What claim in a JWT should be checked to confirm the token has not expired? (three-letter abbreviation)',
+			correctAnswer: 'exp',
+			orderIndex: 0,
+			options: [],
+		},
+		{
+			lessonIndex: 44, // "Password Hashing with bcrypt"
+			type: 'multiple_choice' as const,
+			questionText:
+				'What does bcrypt automatically incorporate into each password hash?',
+			correctAnswer: null,
+			orderIndex: 0,
+			options: [
+				{
+					optionText: 'A unique salt and configurable cost factor',
+					isCorrect: true,
+				},
+				{
+					optionText: 'A hard-coded encryption key',
+					isCorrect: false,
+				},
+				{
+					optionText: 'The username as additional input',
+					isCorrect: false,
+				},
+				{
+					optionText: 'A reversible cipher mode',
+					isCorrect: false,
+				},
+			],
+		},
+		{
+			lessonIndex: 45, // "Common Cryptographic Mistakes"
+			type: 'multiple_choice' as const,
+			questionText:
+				'Why is reusing a nonce with the same AES-GCM key catastrophic?',
+			correctAnswer: null,
+			orderIndex: 0,
+			options: [
+				{
+					optionText: 'It can break the encryption and forge messages',
+					isCorrect: true,
+				},
+				{
+					optionText: 'It slows down the algorithm',
+					isCorrect: false,
+				},
+				{
+					optionText: 'It increases the output size',
+					isCorrect: false,
+				},
+				{
+					optionText: 'It exposes the private key',
+					isCorrect: false,
+				},
+			],
+		},
+		// --- Course 10: Introduction to Digital Forensics ---
+		{
+			lessonIndex: 46, // "What Is Digital Forensics?"
+			type: 'multiple_choice' as const,
+			questionText:
+				'What is the primary goal of digital forensics?',
+			correctAnswer: null,
+			orderIndex: 0,
+			options: [
+				{
+					optionText: 'Preserve, examine, and report evidence using repeatable methods',
+					isCorrect: true,
+				},
+				{
+					optionText: 'Recover all deleted files from a disk',
+					isCorrect: false,
+				},
+				{
+					optionText: 'Identify every user on a network',
+					isCorrect: false,
+				},
+				{
+					optionText: 'Prevent future attacks in real time',
+					isCorrect: false,
+				},
+			],
+		},
+		{
+			lessonIndex: 47, // "Types and Sources of Evidence"
+			type: 'multiple_choice' as const,
+			questionText:
+				'Which type of evidence is most volatile and easily lost?',
+			correctAnswer: null,
+			orderIndex: 0,
+			options: [
+				{
+					optionText: 'RAM and active network connections',
+					isCorrect: true,
+				},
+				{
+					optionText: 'Files stored on a hard drive',
+					isCorrect: false,
+				},
+				{
+					optionText: 'Backup tapes in a safe',
+					isCorrect: false,
+				},
+				{
+					optionText: 'Optical media in a drive bay',
+					isCorrect: false,
+				},
+			],
+		},
+		{
+			lessonIndex: 48, // "The Investigation Lifecycle"
+			type: 'flag' as const,
+			questionText:
+				'What is the first phase of a forensic investigation after preparation? (one word)',
+			correctAnswer: 'identification',
+			orderIndex: 0,
+			options: [],
+		},
+		{
+			lessonIndex: 49, // "Chain of Custody and Evidence Integrity"
+			type: 'multiple_choice' as const,
+			questionText:
+				'What does chain of custody primarily ensure about evidence?',
+			correctAnswer: null,
+			orderIndex: 0,
+			options: [
+				{
+					optionText: 'That it has not been substituted or altered without documentation',
+					isCorrect: true,
+				},
+				{
+					optionText: 'That it is stored in a fireproof safe',
+					isCorrect: false,
+				},
+				{
+					optionText: 'That it is encrypted at rest',
+					isCorrect: false,
+				},
+				{
+					optionText: 'That it is backed up to the cloud',
+					isCorrect: false,
+				},
+			],
 		},
 	]
 
