@@ -89,6 +89,128 @@ const COURSES = [
 		categoryId: 2,
 		length: 43200,
 	},
+	{
+		id: 4,
+		title: 'Web Security Fundamentals',
+		description:
+			'How the web works, HTTP/HTTPS, common vulnerabilities overview (CIA triad, attack surfaces)',
+		instructor: 'CyberSpace Academy',
+		thumbnail:
+			'https://picsum.photos/seed/web-security-fundamentals/600/400',
+		categoryId: 1,
+		length: 21600,
+	},
+	{
+		id: 5,
+		title: 'Hands-On Web Attacks & Defenses',
+		description:
+			'SQL Injection, XSS, CSRF: how they work and how to prevent them',
+		instructor: 'CyberSpace Academy',
+		thumbnail: 'https://picsum.photos/seed/web-attacks-defenses/600/400',
+		categoryId: 1,
+		length: 28800,
+	},
+	{
+		id: 6,
+		title: 'Secure Web Development Practices',
+		description:
+			'Authentication, session management, input validation, OWASP Top 10 in practice',
+		instructor: 'CyberSpace Academy',
+		thumbnail: 'https://picsum.photos/seed/secure-web-development/600/400',
+		categoryId: 1,
+		length: 28800,
+	},
+	{
+		id: 7,
+		title: 'Cryptography Basics',
+		description:
+			'What encryption is, symmetric vs asymmetric, hashing, and why it matters in security',
+		instructor: 'CyberSpace Academy',
+		thumbnail: 'https://picsum.photos/seed/cryptography-basics/600/400',
+		categoryId: 1,
+		length: 21600,
+	},
+	{
+		id: 8,
+		title: 'Cryptographic Algorithms in Practice',
+		description:
+			'AES, RSA, SHA, digital signatures, and certificates explained hands-on',
+		instructor: 'CyberSpace Academy',
+		thumbnail:
+			'https://picsum.photos/seed/cryptographic-algorithms/600/400',
+		categoryId: 1,
+		length: 28800,
+	},
+	{
+		id: 9,
+		title: 'Applied Crypto for Web & Apps',
+		description:
+			'TLS/SSL, JWT, password hashing (bcrypt), and common crypto mistakes to avoid',
+		instructor: 'CyberSpace Academy',
+		thumbnail: 'https://picsum.photos/seed/applied-crypto/600/400',
+		categoryId: 1,
+		length: 28800,
+	},
+	{
+		id: 10,
+		title: 'Introduction to Digital Forensics',
+		description:
+			'What forensics is, types of evidence, the investigation process, and chain of custody',
+		instructor: 'CyberSpace Academy',
+		thumbnail: 'https://picsum.photos/seed/digital-forensics-intro/600/400',
+		categoryId: 1,
+		length: 21600,
+	},
+	{
+		id: 11,
+		title: 'File System & Artifact Analysis',
+		description:
+			'FAT/NTFS basics, recovering deleted files, metadata, and browser/log artifacts',
+		instructor: 'CyberSpace Academy',
+		thumbnail: 'https://picsum.photos/seed/file-artifact-analysis/600/400',
+		categoryId: 1,
+		length: 28800,
+	},
+	{
+		id: 12,
+		title: 'Memory & Network Forensics',
+		description:
+			'RAM dumps, running processes, packet capture analysis with Wireshark',
+		instructor: 'CyberSpace Academy',
+		thumbnail: 'https://picsum.photos/seed/memory-network-forensics/600/400',
+		categoryId: 1,
+		length: 28800,
+	},
+	{
+		id: 13,
+		title: 'Python for Security Beginners',
+		description:
+			'Variables, loops, functions, and file I/O with a security mindset',
+		instructor: 'CyberSpace Academy',
+		thumbnail: 'https://picsum.photos/seed/python-security-beginners/600/400',
+		categoryId: 1,
+		length: 21600,
+	},
+	{
+		id: 14,
+		title: 'Automating Security Tasks with Python',
+		description:
+			'Port scanners, log parsers, hash checkers, and simple exploit scripts',
+		instructor: 'CyberSpace Academy',
+		thumbnail: 'https://picsum.photos/seed/python-security-automation/600/400',
+		categoryId: 1,
+		length: 28800,
+	},
+	{
+		id: 15,
+		title: 'Bash Scripting for Hackers',
+		description:
+			'Shell basics, file manipulation, network recon, and automating repetitive security workflows',
+		instructor: 'CyberSpace Academy',
+		thumbnail: 'https://picsum.photos/seed/bash-security-scripting/600/400',
+		categoryId: 1,
+		length: 28800,
+	},
 ]
 
 const MODULES = [
@@ -98,6 +220,30 @@ const MODULES = [
 	{ id: 4, title: 'Intrusion Detection Systems', courseId: 2 },
 	{ id: 5, title: 'AWS Security Fundamentals', courseId: 3 },
 	{ id: 6, title: 'Azure Identity & Access Management', courseId: 3 },
+	{ id: 7, title: 'How the Web Communicates', courseId: 4 },
+	{ id: 8, title: 'Web Security Foundations', courseId: 4 },
+	{ id: 9, title: 'Injection and Browser Attacks', courseId: 5 },
+	{ id: 10, title: 'Request Forgery and Layered Defenses', courseId: 5 },
+	{ id: 11, title: 'Identity and Session Security', courseId: 6 },
+	{ id: 12, title: 'Defensive Coding with OWASP', courseId: 6 },
+	{ id: 13, title: 'Core Cryptography Concepts', courseId: 7 },
+	{ id: 14, title: 'Hashing and Trust', courseId: 7 },
+	{ id: 15, title: 'Symmetric and Asymmetric Algorithms', courseId: 8 },
+	{ id: 16, title: 'Signatures and Certificates', courseId: 8 },
+	{ id: 17, title: 'Cryptography on the Web', courseId: 9 },
+	{ id: 18, title: 'Application Secrets and Safe Usage', courseId: 9 },
+	{ id: 19, title: 'Digital Evidence Fundamentals', courseId: 10 },
+	{ id: 20, title: 'The Forensic Investigation Process', courseId: 10 },
+	{ id: 21, title: 'File Systems and Data Recovery', courseId: 11 },
+	{ id: 22, title: 'Operating System and Application Artifacts', courseId: 11 },
+	{ id: 23, title: 'Memory Acquisition and Analysis', courseId: 12 },
+	{ id: 24, title: 'Packet Capture and Network Evidence', courseId: 12 },
+	{ id: 25, title: 'Python Foundations', courseId: 13 },
+	{ id: 26, title: 'Working with Security Data', courseId: 13 },
+	{ id: 27, title: 'Building Defensive Utilities', courseId: 14 },
+	{ id: 28, title: 'Authorized Security Testing Automation', courseId: 14 },
+	{ id: 29, title: 'Bash and the Unix Toolset', courseId: 15 },
+	{ id: 30, title: 'Repeatable Security Workflows', courseId: 15 },
 ]
 
 const LESSONS = [
@@ -338,6 +484,823 @@ Conditional access applies rules to authentication decisions based on user, devi
 - Measure the impact before enforcing broadly`,
 		moduleId: 6,
 	},
+	{
+		id: 14,
+		title: 'From URL to Web Page',
+		length: 900,
+		contentMd: `# From URL to Web Page
+
+When you enter a URL, the browser resolves the domain with DNS, opens a connection, sends an HTTP request, and renders the response.
+
+## The request path
+
+1. Parse the URL and resolve the hostname
+2. Establish TCP and, for HTTPS, a TLS session
+3. Send an HTTP request
+4. Receive a status code, headers, and body
+5. Load referenced scripts, styles, and images
+
+Each component creates an attack surface. Defenders must know where data enters and where trust decisions happen.`,
+		moduleId: 7,
+	},
+	{
+		id: 15,
+		title: 'HTTP Requests and Responses',
+		length: 1050,
+		contentMd: `# HTTP Requests and Responses
+
+HTTP is a stateless request-response protocol. Requests contain a method, path, headers, and sometimes a body. Responses contain a status code, headers, and a body.
+
+## Security-relevant details
+
+- Methods describe intent but do not enforce authorization
+- Cookies and authorization headers carry identity
+- Content-Type controls how data is interpreted
+- Cache headers can expose sensitive responses
+- Status codes may reveal application behavior
+
+Treat every client-supplied value as untrusted, including headers and cookies.`,
+		moduleId: 7,
+	},
+	{
+		id: 16,
+		title: 'HTTPS and Transport Security',
+		length: 960,
+		contentMd: `# HTTPS and Transport Security
+
+HTTPS wraps HTTP in TLS. TLS authenticates the server, encrypts traffic, and detects modification while data travels across the network.
+
+## What HTTPS protects
+
+- Credentials and session cookies in transit
+- Response content from passive observers
+- Integrity against network tampering
+
+HTTPS does not fix unsafe application logic or broken authorization. Use valid certificates, redirect HTTP to HTTPS, enable HSTS carefully, and mark sensitive cookies Secure.`,
+		moduleId: 8,
+	},
+	{
+		id: 17,
+		title: 'CIA Triad and Attack Surfaces',
+		length: 960,
+		contentMd: `# CIA Triad and Attack Surfaces
+
+The CIA triad describes confidentiality, integrity, and availability. These goals help teams classify the impact of security failures.
+
+## Map the attack surface
+
+Review forms, APIs, uploads, cookies, third-party scripts, admin tools, and infrastructure boundaries. For each entry point, ask what data enters, who may act, what malformed input does, and which asset could be exposed, changed, or disrupted.
+
+This lightweight threat-modeling habit reveals risk before code reaches production.`,
+		moduleId: 8,
+	},
+	{
+		id: 18,
+		title: 'SQL Injection Explained',
+		length: 1200,
+		contentMd: `# SQL Injection Explained
+
+SQL injection occurs when untrusted input changes the structure of a database query. Attackers may bypass login checks, read private records, or modify data.
+
+## Primary defense
+
+Use parameterized queries so the database treats input only as data. Add least-privilege database accounts, validate expected formats, and avoid exposing database errors. Escaping alone is fragile and does not replace parameters.
+
+Only practice injection against systems you own or are explicitly authorized to test.`,
+		moduleId: 9,
+	},
+	{
+		id: 19,
+		title: 'Preventing SQL Injection',
+		length: 1080,
+		contentMd: `# Preventing SQL Injection
+
+Parameterized queries are the default defense across SQL libraries and ORMs.
+
+## Defensive checklist
+
+- Bind values through query parameters
+- Allowlist column names used for sorting or filtering
+- Give the application only required database permissions
+- Return generic user errors and detailed protected logs
+- Add automated security cases for important inputs
+
+Stored procedures are safe only when they avoid dynamic SQL. An ORM provides no guarantee if raw queries interpolate input.`,
+		moduleId: 9,
+	},
+	{
+		id: 20,
+		title: 'Cross-Site Scripting',
+		length: 1200,
+		contentMd: `# Cross-Site Scripting
+
+Cross-site scripting (XSS) occurs when attacker-controlled content executes as code in another user's browser. It may be reflected, stored, or created through unsafe DOM operations.
+
+## Prevent XSS
+
+- Use framework output escaping
+- Encode for the exact HTML, attribute, URL, or JavaScript context
+- Sanitize HTML only when rich content is required
+- Avoid unsafe sinks such as innerHTML
+- Deploy Content Security Policy as defense in depth
+
+HttpOnly cookies reduce cookie theft but cannot stop injected code from acting as the user.`,
+		moduleId: 9,
+	},
+	{
+		id: 21,
+		title: 'CSRF and Layered Defenses',
+		length: 1140,
+		contentMd: `# CSRF and Layered Defenses
+
+Cross-site request forgery (CSRF) tricks a signed-in browser into sending an unwanted state-changing request. Automatically attached cookies can make it appear legitimate.
+
+## Defenses
+
+- Use unpredictable CSRF tokens
+- Set SameSite cookies appropriately
+- Verify Origin or Referer for sensitive actions
+- Never change state with GET requests
+- Require reauthentication for high-impact operations
+
+XSS can bypass many CSRF protections, so both vulnerabilities must be addressed together.`,
+		moduleId: 10,
+	},
+	{
+		id: 22,
+		title: 'Authentication Done Safely',
+		length: 1140,
+		contentMd: `# Authentication Done Safely
+
+Authentication proves identity; authorization decides what that identity may do. Keep these checks separate and enforce both on the server.
+
+## Recommended controls
+
+- Hash passwords with a slow password-hashing algorithm
+- Support multifactor authentication
+- Rate-limit repeated login attempts
+- Use generic failures to reduce account enumeration
+- Provide secure recovery and credential-change flows
+
+Never trust a role or user identifier supplied by the browser. Load authorization data from a trusted server-side source.`,
+		moduleId: 11,
+	},
+	{
+		id: 23,
+		title: 'Secure Session Management',
+		length: 1080,
+		contentMd: `# Secure Session Management
+
+A session connects multiple requests to an authenticated identity. Session identifiers must be unpredictable, confidential, and replaceable.
+
+## Session checklist
+
+- Regenerate the session after login or privilege changes
+- Use Secure, HttpOnly, and appropriate SameSite cookie settings
+- Set idle and absolute expiration limits
+- Invalidate sessions on logout and password reset
+- Store only necessary session data
+
+Do not place session identifiers in URLs because they leak through history, logs, and referrer headers.`,
+		moduleId: 11,
+	},
+	{
+		id: 24,
+		title: 'Input Validation and Output Encoding',
+		length: 1080,
+		contentMd: `# Input Validation and Output Encoding
+
+Validation checks whether input matches business expectations. Output encoding prevents data from becoming executable syntax in its destination.
+
+Validate type, length, range, format, and allowed values on the server. Normalize carefully before validation and reject unexpected structures. Then encode output for its specific context.
+
+Validation does not replace parameterized SQL, and HTML encoding is not correct for every destination. Choose the defense that matches the interpreter receiving the data.`,
+		moduleId: 12,
+	},
+	{
+		id: 25,
+		title: 'OWASP Top 10 in Practice',
+		length: 1260,
+		contentMd: `# OWASP Top 10 in Practice
+
+The OWASP Top 10 groups common web risks, including broken access control, injection, security misconfiguration, vulnerable components, and logging failures.
+
+## Practical workflow
+
+1. Define security requirements during design
+2. Review dependencies and configurations
+3. Test authentication and authorization boundaries
+4. Add abuse cases to automated tests
+5. Log security events without recording secrets
+
+Use the list as an awareness and review tool, not as proof that an application is secure. Threat modeling must reflect the application's actual workflows.`,
+		moduleId: 12,
+	},
+	{
+		id: 26,
+		title: 'What Encryption Provides',
+		length: 900,
+		contentMd: `# What Encryption Provides
+
+Encryption transforms readable plaintext into ciphertext using an algorithm and a key. Authorized parties reverse the process with the correct key.
+
+Encryption primarily protects confidentiality. It does not automatically prove who created a message or whether it was modified. Authenticated encryption adds integrity checks.
+
+Security depends on proven algorithms, correct modes, strong randomness, and protected keys. Designing a custom cipher is rarely safe because subtle mathematical and implementation errors are difficult to detect.`,
+		moduleId: 13,
+	},
+	{
+		id: 27,
+		title: 'Symmetric and Asymmetric Cryptography',
+		length: 1080,
+		contentMd: `# Symmetric and Asymmetric Cryptography
+
+Symmetric cryptography uses the same secret key to encrypt and decrypt. It is fast and suited to protecting large amounts of data.
+
+Asymmetric cryptography uses a public-private key pair. It supports key exchange and signatures but is more computationally expensive.
+
+Real systems use both: asymmetric techniques establish trust or exchange a temporary secret, then symmetric encryption protects session data. The hardest operational problem is often secure key generation, storage, rotation, and revocation.`,
+		moduleId: 13,
+	},
+	{
+		id: 28,
+		title: 'Hash Functions and Passwords',
+		length: 1080,
+		contentMd: `# Hash Functions and Passwords
+
+A cryptographic hash maps any input to a fixed-size digest. Secure hashes resist reversing the digest and finding two inputs with the same result.
+
+Hashes support integrity checks, signatures, and data identification. Password storage needs more than a fast general-purpose hash: use a dedicated password-hashing function with a unique salt and configurable work factor.
+
+Never store plaintext passwords or encrypt them with a reusable key. Verify passwords through the password-hashing library.`,
+		moduleId: 14,
+	},
+	{
+		id: 29,
+		title: 'Integrity, Authenticity, and Trust',
+		length: 960,
+		contentMd: `# Integrity, Authenticity, and Trust
+
+A hash can reveal accidental change, but an attacker may replace both a file and its hash. A message authentication code uses a shared secret to prove integrity and authenticity between parties that know the key.
+
+A digital signature uses a private key to sign and a public key to verify. It provides stronger evidence about origin when the private key and identity binding remain trustworthy.
+
+Choose a primitive based on the security property required, not merely because it is cryptographic.`,
+		moduleId: 14,
+	},
+	{
+		id: 30,
+		title: 'AES and Authenticated Encryption',
+		length: 1200,
+		contentMd: `# AES and Authenticated Encryption
+
+AES is a widely used symmetric block cipher. Applications use it through an operating mode that defines how blocks and additional data are handled.
+
+Prefer an authenticated-encryption mode such as AES-GCM. It encrypts plaintext and produces a tag that detects tampering. A unique nonce is required for every encryption under the same key; reuse can catastrophically break security.
+
+Use a maintained library, generate keys and nonces with a secure random source, and reject data when tag verification fails.`,
+		moduleId: 15,
+	},
+	{
+		id: 31,
+		title: 'RSA and Safe Key Usage',
+		length: 1200,
+		contentMd: `# RSA and Safe Key Usage
+
+RSA is an asymmetric algorithm based on the difficulty of factoring large integers. It supports encryption and digital signatures when paired with secure padding.
+
+Never use raw RSA. Use established schemes such as OAEP for encryption and PSS for signatures, with modern key sizes and library defaults. RSA usually protects a small random key rather than an entire message.
+
+Private keys need access controls and rotation plans. Public keys need trustworthy distribution to prevent substitution.`,
+		moduleId: 15,
+	},
+	{
+		id: 32,
+		title: 'SHA and Message Digests',
+		length: 960,
+		contentMd: `# SHA and Message Digests
+
+The SHA family contains cryptographic hash functions. SHA-256 and SHA-3 are common modern choices, while SHA-1 should not be used for collision-sensitive security applications.
+
+## Common uses
+
+- Checking artifact integrity
+- Building message authentication codes such as HMAC
+- Creating digests before digital signatures
+
+A plain hash does not authenticate its source. When attackers can replace both content and digest, use a keyed MAC or verified signature.`,
+		moduleId: 15,
+	},
+	{
+		id: 33,
+		title: 'Digital Signatures',
+		length: 1080,
+		contentMd: `# Digital Signatures
+
+A signer uses a private key to create a signature over a message digest. Anyone with the corresponding public key can verify that the message came from the key holder and has not changed.
+
+Signatures do not encrypt the message. They depend on protected private keys and a trustworthy way to associate public keys with identities.
+
+Use a standard signature API, include the intended context in signed data, and verify the complete structured message to prevent fields from being removed or reinterpreted.`,
+		moduleId: 16,
+	},
+	{
+		id: 34,
+		title: 'Certificates and Public Key Infrastructure',
+		length: 1140,
+		contentMd: `# Certificates and Public Key Infrastructure
+
+A certificate binds a public key to a subject such as a website. A certificate authority signs that binding, and clients verify a chain leading to a trusted root.
+
+Clients check the signature chain, hostname, validity period, intended usage, and sometimes revocation. A valid certificate establishes control of an identity in the certificate; it does not guarantee that the application is safe.
+
+Automate certificate renewal and protect private keys separately from public certificate files.`,
+		moduleId: 16,
+	},
+	{
+		id: 35,
+		title: 'TLS for Web Applications',
+		length: 1200,
+		contentMd: `# TLS for Web Applications
+
+TLS protects application traffic by negotiating algorithms, authenticating the server certificate, deriving session keys, and encrypting records with integrity protection.
+
+## Deployment checklist
+
+- Support current TLS versions and secure cipher suites
+- Redirect HTTP to HTTPS
+- Use HSTS after confirming every subdomain is ready
+- Automate certificate renewal
+- Protect session cookies with Secure and HttpOnly
+
+Never disable certificate verification in clients. Doing so enables man-in-the-middle attacks even when traffic appears encrypted.`,
+		moduleId: 17,
+	},
+	{
+		id: 36,
+		title: 'JWT Signing and Validation',
+		length: 1140,
+		contentMd: `# JWT Signing and Validation
+
+A JSON Web Token contains encoded claims and is commonly signed so recipients can detect modification. Encoding is not encryption: anyone holding a typical signed JWT can read its payload.
+
+## Validate explicitly
+
+- Pin the expected signing algorithm
+- Verify the signature with the correct key
+- Check issuer, audience, expiration, and not-before claims
+- Keep tokens short-lived and avoid sensitive payload data
+
+JWTs do not solve revocation or session management automatically. Use them only when they fit the architecture.`,
+		moduleId: 17,
+	},
+	{
+		id: 37,
+		title: 'Password Hashing with bcrypt',
+		length: 1080,
+		contentMd: `# Password Hashing with bcrypt
+
+bcrypt is a password-hashing function designed to make each guess computationally expensive. It stores a salt and work factor alongside the hash.
+
+Choose a cost that is acceptably slow on production hardware, enforce reasonable password length rules, and rehash after login when the cost increases. Compare passwords through the library's verification function.
+
+bcrypt has an input-length limit, so understand the library's behavior. Never log passwords, and combine secure storage with rate limiting and multifactor authentication.`,
+		moduleId: 18,
+	},
+	{
+		id: 38,
+		title: 'Common Cryptographic Mistakes',
+		length: 1200,
+		contentMd: `# Common Cryptographic Mistakes
+
+Cryptographic failures usually come from integration and key management rather than attackers breaking the mathematics.
+
+## Mistakes to avoid
+
+- Creating custom algorithms
+- Reusing nonces or initialization vectors
+- Hard-coding keys in source code
+- Using predictable random values
+- Encrypting without integrity protection
+- Ignoring signature or certificate errors
+- Keeping keys forever without rotation
+
+Use reviewed libraries with safe high-level APIs. Document where keys originate, who can access them, how they rotate, and what happens after suspected compromise.`,
+		moduleId: 18,
+	},
+	{
+		id: 39,
+		title: 'What Is Digital Forensics?',
+		length: 900,
+		contentMd: `# What Is Digital Forensics?
+
+Digital forensics is the disciplined process of identifying, preserving, examining, analyzing, and reporting evidence from digital systems.
+
+## Common branches
+
+- Computer and file-system forensics
+- Mobile-device forensics
+- Memory forensics
+- Network and cloud forensics
+- Malware analysis
+
+The goal is not simply to find suspicious data. An examiner must use repeatable methods, protect the original evidence, document limitations, and distinguish observed facts from interpretation. Only examine systems and data when you have clear legal authority.`,
+		moduleId: 19,
+	},
+	{
+		id: 40,
+		title: 'Types and Sources of Evidence',
+		length: 1020,
+		contentMd: `# Types and Sources of Evidence
+
+Digital evidence can be persistent, such as files stored on disk, or volatile, such as active network connections and data held in RAM.
+
+## Evidence sources
+
+- Storage devices and file-system metadata
+- System, authentication, and application logs
+- Browser history, downloads, cookies, and cache
+- Email, messaging, and cloud activity
+- Memory images and running processes
+- Packet captures and network-flow records
+
+Evidence is often incomplete. Corroborate important conclusions across independent sources and record time zones, clock drift, and collection gaps.`,
+		moduleId: 19,
+	},
+	{
+		id: 41,
+		title: 'The Investigation Lifecycle',
+		length: 1080,
+		contentMd: `# The Investigation Lifecycle
+
+A forensic investigation should follow a planned, repeatable lifecycle.
+
+## Core phases
+
+1. Prepare tools, authority, scope, and response procedures
+2. Identify relevant devices and data sources
+3. Preserve evidence and minimize changes
+4. Acquire verified forensic copies
+5. Examine artifacts and recover data
+6. Analyze events, relationships, and timelines
+7. Report methods, findings, and limitations
+
+Preservation and urgent containment can conflict during a live incident. Document the reason and effect of every action that changes the system.`,
+		moduleId: 20,
+	},
+	{
+		id: 42,
+		title: 'Chain of Custody and Evidence Integrity',
+		length: 1080,
+		contentMd: `# Chain of Custody and Evidence Integrity
+
+Chain of custody records who controlled evidence, when they received it, what they did, and when custody changed. This history supports confidence that the evidence was not substituted or altered.
+
+## Good handling practice
+
+- Assign a unique evidence identifier
+- Photograph and describe the original item
+- Record date, time, location, collector, and transfer details
+- Use tamper-evident packaging and controlled storage
+- Hash acquired images and verify hashes before analysis
+- Analyze working copies rather than original media
+
+A hash supports integrity, but documentation and physical controls remain essential.`,
+		moduleId: 20,
+	},
+	{
+		id: 43,
+		title: 'FAT and NTFS Fundamentals',
+		length: 1200,
+		contentMd: `# FAT and NTFS Fundamentals
+
+A file system maps filenames and directories to data stored in blocks or clusters. Understanding its bookkeeping structures helps explain what remains after a file is changed or deleted.
+
+FAT tracks cluster chains through a file allocation table and stores directory entries separately. NTFS stores records in the Master File Table and supports attributes, permissions, journaling, and alternate data streams.
+
+Examiners review allocation status, timestamps, directory records, journals, and unallocated space. Always interpret artifacts using the rules of the specific file-system version and acquisition context.`,
+		moduleId: 21,
+	},
+	{
+		id: 44,
+		title: 'Deleted Files and Data Recovery',
+		length: 1200,
+		contentMd: `# Deleted Files and Data Recovery
+
+Deleting a file often removes its directory reference or marks its storage as reusable; it may not immediately erase the underlying bytes.
+
+## Recovery approaches
+
+- Restore records whose metadata and cluster references remain
+- Search unallocated space for known file signatures
+- Reconstruct fragments using file structure and context
+- Review snapshots, recycle bins, backups, and journal records
+
+Recovery becomes less reliable after blocks are overwritten, trimmed on SSDs, or fragmented. Preserve the source first, work from a verified image, and label carved files whose original name or location cannot be proven.`,
+		moduleId: 21,
+	},
+	{
+		id: 45,
+		title: 'Metadata and Timeline Analysis',
+		length: 1080,
+		contentMd: `# Metadata and Timeline Analysis
+
+Metadata describes data: file names, sizes, owners, timestamps, permissions, document properties, and application-specific fields.
+
+A timeline combines events from several sources to reconstruct activity. Normalize timestamps to a documented time zone, account for clock drift, and retain each event's source.
+
+Timestamps are clues, not unquestionable facts. Copying, extracting, synchronization, anti-forensic tools, and normal application behavior can change them. Strong conclusions correlate file-system events with logs, browser records, memory, or network evidence.`,
+		moduleId: 22,
+	},
+	{
+		id: 46,
+		title: 'Browser and Log Artifacts',
+		length: 1200,
+		contentMd: `# Browser and Log Artifacts
+
+Browsers may retain history, downloads, bookmarks, cache entries, cookies, form data, and extension records. These artifacts can connect a user, time, URL, and downloaded file.
+
+System and application logs record events such as logins, service starts, errors, and access requests. Preserve original files and their metadata before parsing them.
+
+Interpret artifacts cautiously: private browsing, retention limits, rotation, shared accounts, and synchronization can create gaps or misleading attribution. Correlate browser records with DNS, proxy, endpoint, and authentication logs where available.`,
+		moduleId: 22,
+	},
+	{
+		id: 47,
+		title: 'Acquiring a RAM Image',
+		length: 1080,
+		contentMd: `# Acquiring a RAM Image
+
+Memory contains volatile evidence that disappears when a system loses power: running processes, loaded modules, network connections, command history, and sometimes decrypted content.
+
+Acquisition itself changes memory, so use a trusted tool, record its version and command, note system time and state, and hash the resulting image. Save the image to suitable external storage when possible.
+
+Balance evidence collection against operational risk. A compromised system may react to tools, while delaying collection can lose short-lived data. Follow the authorized incident-response plan.`,
+		moduleId: 23,
+	},
+	{
+		id: 48,
+		title: 'Processes, Connections, and Memory Artifacts',
+		length: 1260,
+		contentMd: `# Processes, Connections, and Memory Artifacts
+
+Memory-analysis frameworks reconstruct operating-system structures using a profile or symbol data matching the captured system.
+
+## Investigation workflow
+
+1. Identify the operating system and acquisition context
+2. Enumerate processes and parent-child relationships
+3. Compare active and previously terminated process evidence
+4. Review loaded modules, handles, command lines, and sockets
+5. Extract suspicious regions for further analysis
+
+An unfamiliar process is not automatically malicious. Compare paths, signatures, users, start times, network activity, and persistence artifacts before reaching a conclusion.`,
+		moduleId: 23,
+	},
+	{
+		id: 49,
+		title: 'Packet Capture Fundamentals',
+		length: 1080,
+		contentMd: `# Packet Capture Fundamentals
+
+A packet capture records network frames observed at a collection point. Its visibility depends on network placement, routing, switching, encryption, and capture filters.
+
+Packets can reveal endpoints, protocols, timing, DNS requests, connection setup, and unencrypted application data. They do not automatically identify the human responsible for an action.
+
+Preserve the original capture, record the interface and capture conditions, and hash the file. Use display filters for exploration while retaining the complete evidence set so another examiner can reproduce the analysis.`,
+		moduleId: 24,
+	},
+	{
+		id: 50,
+		title: 'Investigating Traffic with Wireshark',
+		length: 1320,
+		contentMd: `# Investigating Traffic with Wireshark
+
+Wireshark decodes captured protocols and provides filters, stream reconstruction, statistics, and export tools.
+
+## Practical workflow
+
+1. Review capture duration, endpoints, and protocol hierarchy
+2. Filter by host, port, protocol, or indicator
+3. Follow relevant TCP or HTTP streams
+4. Inspect DNS, TLS handshakes, errors, and unusual connection patterns
+5. Export relevant objects carefully and hash extracted files
+6. Record filters, packet numbers, and reasoning
+
+Encrypted payloads may be unreadable, but metadata still supports timing and relationship analysis. Treat all extracted content as potentially malicious.`,
+		moduleId: 24,
+	},
+	{
+		id: 51,
+		title: 'Variables, Types, and Safe Input',
+		length: 960,
+		contentMd: `# Variables, Types, and Safe Input
+
+Python variables refer to values such as strings, integers, booleans, lists, and dictionaries. Security scripts often transform untrusted filenames, log fields, command-line arguments, or network data.
+
+## Defensive habits
+
+- Convert types explicitly and handle conversion failures
+- Set limits on input length and collection size
+- Prefer allowlists for known formats
+- Never build shell commands by joining untrusted strings
+- Avoid printing secrets in errors or debug logs
+
+Treat input validation as a boundary check. Internal code becomes easier to reason about once data has been parsed into a trusted shape.`,
+		moduleId: 25,
+	},
+	{
+		id: 52,
+		title: 'Loops, Conditions, and Collections',
+		length: 1020,
+		contentMd: `# Loops, Conditions, and Collections
+
+Conditions select behavior, while loops repeat work across files, events, or hosts. Lists preserve order, sets remove duplicates, and dictionaries associate keys with values.
+
+## Security example workflow
+
+1. Read a collection of log records
+2. Skip malformed entries safely
+3. Count events by source address
+4. Flag counts that cross a documented threshold
+5. Produce a deterministic summary
+
+Bound loops and handle empty data. A script processing attacker-controlled input should not consume unlimited memory, CPU, disk space, or time.`,
+		moduleId: 25,
+	},
+	{
+		id: 53,
+		title: 'Functions, Errors, and Reusable Code',
+		length: 1080,
+		contentMd: `# Functions, Errors, and Reusable Code
+
+Functions give one task a clear name, explicit inputs, and a predictable result. Small functions are easier to test and audit.
+
+Use exceptions for failures the caller can handle. Catch specific exception types, add useful context, and avoid broad handlers that silently hide errors. Clean up files and sockets with context managers.
+
+Security tools should fail safely: do not continue with incomplete evidence, partial validation, or an unknown target. Separate collection, parsing, analysis, and reporting so each step can be verified independently.`,
+		moduleId: 25,
+	},
+	{
+		id: 54,
+		title: 'Secure File I/O and Data Formats',
+		length: 1140,
+		contentMd: `# Secure File I/O and Data Formats
+
+Python can read text, bytes, JSON, and CSV through standard libraries. Open files with an explicit mode and encoding, and use a context manager so handles close reliably.
+
+## Safety checklist
+
+- Resolve and validate paths before sensitive operations
+- Avoid overwriting original evidence
+- Limit file sizes before loading entire contents
+- Parse structured formats with dedicated libraries
+- Write results to a new file and record their origin
+- Calculate hashes when integrity matters
+
+Never deserialize untrusted pickle data because it can execute code during loading.`,
+		moduleId: 26,
+	},
+	{
+		id: 55,
+		title: 'Parsing Logs into Useful Signals',
+		length: 1200,
+		contentMd: `# Parsing Logs into Useful Signals
+
+A log parser converts raw records into normalized fields such as timestamp, source, action, and outcome. Begin with the documented format rather than guessing from visual spacing.
+
+## Reliable pipeline
+
+1. Preserve the original line and source file
+2. Parse timestamps with an explicit time zone
+3. Validate required fields
+4. Count and correlate events
+5. Record malformed lines instead of discarding them silently
+6. Export a reproducible summary
+
+Detection thresholds need context. Repeated failures may indicate an attack, a broken integration, or ordinary user error.`,
+		moduleId: 26,
+	},
+	{
+		id: 56,
+		title: 'Hashing Files and Checking Integrity',
+		length: 1080,
+		contentMd: `# Hashing Files and Checking Integrity
+
+A hash checker reads a file as bytes and computes a digest such as SHA-256. Reading in fixed-size chunks supports large files without loading them fully into memory.
+
+Compare digests using the expected algorithm and a trusted reference value. A matching hash shows that the bytes match the reference; it does not prove the reference itself is trustworthy.
+
+For forensic or deployment workflows, record the path, size, algorithm, digest, collection time, and tool version. Handle unreadable files explicitly and never replace the source during verification.`,
+		moduleId: 27,
+	},
+	{
+		id: 57,
+		title: 'Building a Scoped Port Checker',
+		length: 1260,
+		contentMd: `# Building a Scoped Port Checker
+
+A port checker attempts a TCP connection to determine whether a service accepts connections. Use it only on localhost, lab targets, or systems you are authorized to assess.
+
+## Design requirements
+
+- Require an explicit target and small port range
+- Validate addresses and port numbers
+- Set short connection timeouts
+- Limit concurrency and request rate
+- Distinguish open, refused, and timed-out results
+- Record target, time, and authorization scope
+
+An open port is not proof of a vulnerability. Identify and verify the expected service before making a security conclusion.`,
+		moduleId: 27,
+	},
+	{
+		id: 58,
+		title: 'Automating an Authorized Lab Check',
+		length: 1320,
+		contentMd: `# Automating an Authorized Lab Check
+
+A safe testing script sends a controlled input to an intentionally vulnerable lab, checks the response, and reports whether the expected behavior occurred. It should demonstrate one concept without becoming a general-purpose attack tool.
+
+## Guardrails
+
+- Default to localhost and require explicit target approval
+- Verify a lab-specific marker before testing
+- Use a small request limit and clear timeout
+- Avoid persistence, credential theft, evasion, or destructive payloads
+- Save enough evidence to reproduce the finding
+- Provide the matching remediation and regression test
+
+Automation does not expand authorization. Stop when the approved scope or success condition is reached.`,
+		moduleId: 28,
+	},
+	{
+		id: 59,
+		title: 'Shell Basics, Pipes, and Exit Codes',
+		length: 1080,
+		contentMd: `# Shell Basics, Pipes, and Exit Codes
+
+Bash launches commands, expands arguments, connects streams, and exposes each command's exit status. Standard input, output, and error let tools work together in pipelines.
+
+Quote variable expansions, use double dash before untrusted positional arguments where supported, and prefer arrays when building command arguments. Check exit codes instead of assuming a command succeeded.
+
+Start scripts with a clear interpreter line and enable strict error handling deliberately. Strict mode helps reveal failures, but scripts must still handle expected nonzero results and cleanup temporary resources.`,
+		moduleId: 29,
+	},
+	{
+		id: 60,
+		title: 'Safe File Discovery and Manipulation',
+		length: 1140,
+		contentMd: `# Safe File Discovery and Manipulation
+
+Security workflows often search files, filter text, compare hashes, and collect artifacts. Tools such as find, grep, sort, uniq, and xargs are powerful but require careful handling of filenames.
+
+## Safe habits
+
+- Quote paths and variables
+- Handle spaces and special characters
+- Preview matches before moving or deleting anything
+- Use explicit destination directories
+- Preserve timestamps and permissions when required
+- Avoid recursive operations on unresolved variables or broad paths
+
+Work on copies when analyzing evidence, and log every transformation needed to reproduce the result.`,
+		moduleId: 29,
+	},
+	{
+		id: 61,
+		title: 'Authorized Network Recon with Bash',
+		length: 1200,
+		contentMd: `# Authorized Network Recon with Bash
+
+Bash can coordinate existing tools to resolve names, test reachability, inspect local interfaces, or run a narrowly scoped service check. Reconnaissance must remain within systems you own or have explicit permission to assess.
+
+Validate the target list before execution, cap concurrency, apply timeouts, and save raw output alongside the parsed summary. Do not treat a missing ping response as proof that a host is offline.
+
+Prefer purpose-built tools for protocol parsing. Bash should orchestrate them and preserve evidence rather than attempting to parse every complex format itself.`,
+		moduleId: 30,
+	},
+	{
+		id: 62,
+		title: 'Building Repeatable Security Workflows',
+		length: 1260,
+		contentMd: `# Building Repeatable Security Workflows
+
+A useful automation script has documented inputs, predictable outputs, safe defaults, and clear failure behavior.
+
+## Workflow checklist
+
+1. Validate configuration and authorization scope
+2. Create a uniquely named output directory
+3. Record tool versions and start time
+4. Collect raw data without overwriting prior runs
+5. Normalize and summarize results
+6. Record errors and completion status
+7. Protect or remove sensitive temporary data
+
+Support a dry-run mode for consequential actions. Review scripts like production code because a small quoting or path error can alter evidence or affect unintended systems.`,
+		moduleId: 30,
+	},
 ]
 
 const USERS_TO_COURSES = [
@@ -411,12 +1374,56 @@ const LEARNING_PATHS = [
 		tags: ['cloud', 'aws', 'azure', 'security'],
 		timeToComplete: 43200,
 	},
+	{
+		title: 'Web security for beginners',
+		description:
+			'Build a practical foundation in web security, common attacks, defenses, and secure development.',
+		thumbnail: 'https://picsum.photos/seed/web-security-beginners/600/400',
+		tags: ['web-security', 'owasp', 'secure-development', 'beginners'],
+		timeToComplete: 79200,
+	},
+	{
+		title: 'Cryptography for beginners',
+		description:
+			'Learn cryptography fundamentals, put common algorithms into practice, and apply crypto safely in web applications.',
+		thumbnail: 'https://picsum.photos/seed/cryptography-beginners/600/400',
+		tags: ['cryptography', 'encryption', 'web-security', 'beginners'],
+		timeToComplete: 79200,
+	},
+	{
+		title: 'Forensics for beginners',
+		description:
+			'Learn to preserve digital evidence, analyze file-system artifacts, and investigate memory and network captures.',
+		thumbnail: 'https://picsum.photos/seed/forensics-beginners/600/400',
+		tags: ['digital-forensics', 'incident-response', 'wireshark', 'beginners'],
+		timeToComplete: 79200,
+	},
+	{
+		title: 'Scripting 101',
+		description:
+			'Build secure scripting foundations and automate repeatable defensive and authorized testing workflows with Python and Bash.',
+		thumbnail: 'https://picsum.photos/seed/security-scripting-101/600/400',
+		tags: ['python', 'bash', 'automation', 'security', 'beginners'],
+		timeToComplete: 79200,
+	},
 ]
 
 const PATH_COURSES = [
 	{ pathIndex: 0, courseId: 1, position: 0 },
 	{ pathIndex: 0, courseId: 2, position: 1 },
 	{ pathIndex: 1, courseId: 3, position: 0 },
+	{ pathIndex: 2, courseId: 4, position: 0 },
+	{ pathIndex: 2, courseId: 5, position: 1 },
+	{ pathIndex: 2, courseId: 6, position: 2 },
+	{ pathIndex: 3, courseId: 7, position: 0 },
+	{ pathIndex: 3, courseId: 8, position: 1 },
+	{ pathIndex: 3, courseId: 9, position: 2 },
+	{ pathIndex: 4, courseId: 10, position: 0 },
+	{ pathIndex: 4, courseId: 11, position: 1 },
+	{ pathIndex: 4, courseId: 12, position: 2 },
+	{ pathIndex: 5, courseId: 13, position: 0 },
+	{ pathIndex: 5, courseId: 14, position: 1 },
+	{ pathIndex: 5, courseId: 15, position: 2 },
 ]
 
 const PATH_CHALLENGES = [
