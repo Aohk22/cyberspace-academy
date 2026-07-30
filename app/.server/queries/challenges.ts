@@ -1,9 +1,23 @@
-import { eq, sql } from 'drizzle-orm'
+import { asc, eq, inArray, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import { db } from '~/.server/database/connection'
-import { challenges } from '~/.server/database/schema'
+import {
+	challenges,
+	challengeQuizOptions,
+	challengeQuizQuestions,
+} from '~/.server/database/schema'
 import { challengeViewSchema } from '~/.server/database/types'
 import type { ChallengeView } from '~/.server/database/types'
+
+const quizRowSchema = z.object({
+	challengeId: z.coerce.number(),
+	questionId: z.coerce.number(),
+	questionText: z.string(),
+	questionOrder: z.coerce.number(),
+	optionId: z.coerce.number(),
+	optionText: z.string(),
+	optionOrder: z.coerce.number(),
+})
 
 export async function getChallenges({
 	userId,
@@ -18,7 +32,7 @@ export async function getChallenges({
 }): Promise<ChallengeView[]> {
 	const res = await db.execute(sql`
 		SELECT 
-			c.id, c.name, c.description, c.flag, c.difficulty, c.category, c.points,
+			c.id, c.name, c.description, c.difficulty, c.category, c.points,
 			c.created_at AS "createdAt",
 			COUNT(uc.user_id)::int AS "solveCount",
 			COUNT(uc2.user_id)::int AS completed,
@@ -39,7 +53,123 @@ export async function getChallenges({
 		ORDER BY c.id
 	`)
 
-	return z.array(challengeViewSchema).parse(res.rows)
+	const challengeRows = z
+		.array(challengeViewSchema.omit({ quizQuestions: true }))
+		.parse(res.rows)
+
+	if (challengeRows.length === 0) return []
+
+	const quizRes = await db
+		.select({
+			challengeId: challengeQuizQuestions.challengeId,
+			questionId: challengeQuizQuestions.id,
+			questionText: challengeQuizQuestions.questionText,
+			questionOrder: challengeQuizQuestions.orderIndex,
+			optionId: challengeQuizOptions.id,
+			optionText: challengeQuizOptions.optionText,
+			optionOrder: challengeQuizOptions.orderIndex,
+		})
+		.from(challengeQuizQuestions)
+		.innerJoin(
+			challengeQuizOptions,
+			eq(challengeQuizOptions.questionId, challengeQuizQuestions.id),
+		)
+		.where(
+			inArray(
+				challengeQuizQuestions.challengeId,
+				challengeRows.map((challenge) => challenge.id),
+			),
+		)
+		.orderBy(
+			asc(challengeQuizQuestions.challengeId),
+			asc(challengeQuizQuestions.orderIndex),
+			asc(challengeQuizOptions.orderIndex),
+		)
+
+	const quizRows = z.array(quizRowSchema).parse(quizRes)
+	const quizzes = new Map<
+		number,
+		Map<
+			number,
+			{
+				id: number
+				questionText: string
+				orderIndex: number
+				options: Array<{
+					id: number
+					optionText: string
+					orderIndex: number
+				}>
+			}
+		>
+	>()
+
+	for (const row of quizRows) {
+		const questions = quizzes.get(row.challengeId) ?? new Map()
+		const question = questions.get(row.questionId) ?? {
+			id: row.questionId,
+			questionText: row.questionText,
+			orderIndex: row.questionOrder,
+			options: [],
+		}
+		question.options.push({
+			id: row.optionId,
+			optionText: row.optionText,
+			orderIndex: row.optionOrder,
+		})
+		questions.set(row.questionId, question)
+		quizzes.set(row.challengeId, questions)
+	}
+
+	return challengeRows.map((challenge) => ({
+		...challenge,
+		quizQuestions: Array.from(quizzes.get(challenge.id)?.values() ?? []),
+	}))
+}
+
+export async function submitChallengeQuiz({
+	challengeId,
+	answers,
+}: {
+	challengeId: number
+	answers: Record<string, number>
+}): Promise<{ score: number; total: number; flag?: string }> {
+	const result = await db.execute(sql`
+		SELECT
+			c.flag,
+			q.id AS "questionId",
+			o.id AS "correctOptionId"
+		FROM challenges c
+		INNER JOIN challenge_quiz_questions q ON q.challenge_id = c.id
+		INNER JOIN challenge_quiz_options o
+			ON o.question_id = q.id AND o.is_correct = true
+		WHERE c.id = ${challengeId}
+		ORDER BY q.order_index
+	`)
+
+	const rows = z
+		.array(
+			z.object({
+				flag: z.string(),
+				questionId: z.coerce.number(),
+				correctOptionId: z.coerce.number(),
+			}),
+		)
+		.parse(result.rows)
+
+	const score = rows.reduce(
+		(total, row) =>
+			total +
+			(answers[String(row.questionId)] === row.correctOptionId ? 1 : 0),
+		0,
+	)
+	const total = rows.length
+
+	return {
+		score,
+		total,
+		...(total === 10 && score === total ? { flag: rows[0].flag } : {}),
+	}
 }
 
 export async function submitFlag({

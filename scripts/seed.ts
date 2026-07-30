@@ -18,6 +18,8 @@ import {
 	challengeTags,
 	userChallenges,
 	pathChallenges,
+	challengeQuizQuestions,
+	challengeQuizOptions,
 } from '../app/.server/database/schema'
 
 const CATEGORIES = [
@@ -177,7 +179,8 @@ const COURSES = [
 		description:
 			'RAM dumps, running processes, packet capture analysis with Wireshark',
 		instructor: 'CyberSpace Academy',
-		thumbnail: 'https://picsum.photos/seed/memory-network-forensics/600/400',
+		thumbnail:
+			'https://picsum.photos/seed/memory-network-forensics/600/400',
 		categoryId: 1,
 		length: 28800,
 	},
@@ -187,7 +190,8 @@ const COURSES = [
 		description:
 			'Variables, loops, functions, and file I/O with a security mindset',
 		instructor: 'CyberSpace Academy',
-		thumbnail: 'https://picsum.photos/seed/python-security-beginners/600/400',
+		thumbnail:
+			'https://picsum.photos/seed/python-security-beginners/600/400',
 		categoryId: 1,
 		length: 21600,
 	},
@@ -197,7 +201,8 @@ const COURSES = [
 		description:
 			'Port scanners, log parsers, hash checkers, and simple exploit scripts',
 		instructor: 'CyberSpace Academy',
-		thumbnail: 'https://picsum.photos/seed/python-security-automation/600/400',
+		thumbnail:
+			'https://picsum.photos/seed/python-security-automation/600/400',
 		categoryId: 1,
 		length: 28800,
 	},
@@ -235,7 +240,11 @@ const MODULES = [
 	{ id: 19, title: 'Digital Evidence Fundamentals', courseId: 10 },
 	{ id: 20, title: 'The Forensic Investigation Process', courseId: 10 },
 	{ id: 21, title: 'File Systems and Data Recovery', courseId: 11 },
-	{ id: 22, title: 'Operating System and Application Artifacts', courseId: 11 },
+	{
+		id: 22,
+		title: 'Operating System and Application Artifacts',
+		courseId: 11,
+	},
 	{ id: 23, title: 'Memory Acquisition and Analysis', courseId: 12 },
 	{ id: 24, title: 'Packet Capture and Network Evidence', courseId: 12 },
 	{ id: 25, title: 'Python Foundations', courseId: 13 },
@@ -1395,7 +1404,12 @@ const LEARNING_PATHS = [
 		description:
 			'Learn to preserve digital evidence, analyze file-system artifacts, and investigate memory and network captures.',
 		thumbnail: 'https://picsum.photos/seed/forensics-beginners/600/400',
-		tags: ['digital-forensics', 'incident-response', 'wireshark', 'beginners'],
+		tags: [
+			'digital-forensics',
+			'incident-response',
+			'wireshark',
+			'beginners',
+		],
 		timeToComplete: 79200,
 	},
 	{
@@ -1668,7 +1682,7 @@ async function seed() {
 			tagNames: ['pcap', 'traffic-analysis'],
 		},
 		{
-			name: 'Caesar\'s Secret',
+			name: "Caesar's Secret",
 			description:
 				'We intercepted an encrypted message: "fdjlv{ohwv_ghfubsw_whd}". It looks like a classical cipher. Can you decode it?',
 			flag: 'flag{lets_decrypt_tea}',
@@ -1769,6 +1783,627 @@ async function seed() {
 		},
 	]
 
+	type QuizQuestionSeed = {
+		questionText: string
+		options: [string, string, string, string]
+		correctIndex: number
+	}
+
+	const CHALLENGE_QUIZ_BANKS: Record<string, QuizQuestionSeed[]> = {
+		web: [
+			{
+				questionText:
+					'What is the primary defense against SQL injection?',
+				options: [
+					'Parameterized queries',
+					'Base64 encoding',
+					'Longer URLs',
+					'Client-side validation',
+				],
+				correctIndex: 0,
+			},
+			{
+				questionText:
+					'Which control most directly prevents untrusted text from becoming HTML or script?',
+				options: [
+					'Context-aware output encoding',
+					'DNS filtering',
+					'Disk encryption',
+					'Port forwarding',
+				],
+				correctIndex: 0,
+			},
+			{
+				questionText:
+					'What does the HttpOnly cookie attribute help prevent?',
+				options: [
+					'JavaScript reading the cookie',
+					'All CSRF attacks',
+					'Password guessing',
+					'TLS downgrade',
+				],
+				correctIndex: 0,
+			},
+			{
+				questionText:
+					'Which HTTP method should not perform a state-changing action?',
+				options: ['GET', 'POST', 'PUT', 'DELETE'],
+				correctIndex: 0,
+			},
+			{
+				questionText:
+					'Which mechanism is a standard defense against CSRF?',
+				options: [
+					'Unpredictable anti-CSRF tokens',
+					'HTML comments',
+					'Disabling CSS',
+					'Changing DNS servers',
+				],
+				correctIndex: 0,
+			},
+			{
+				questionText:
+					'What is the safest approach when rich HTML input is required?',
+				options: [
+					'Sanitize with a maintained allowlist-based library',
+					'Remove only script tags',
+					'Trust authenticated users',
+					'Encode the value with Base64',
+				],
+				correctIndex: 0,
+			},
+			{
+				questionText:
+					'What does a restrictive Content Security Policy provide?',
+				options: [
+					'Defense in depth against script injection',
+					'Database encryption',
+					'User authentication',
+					'Automatic input validation',
+				],
+				correctIndex: 0,
+			},
+			{
+				questionText: 'Where must authorization checks be enforced?',
+				options: [
+					'On the server for every protected action',
+					'Only in the navigation menu',
+					'Only in client-side JavaScript',
+					'Only on the login page',
+				],
+				correctIndex: 0,
+			},
+			{
+				questionText: 'Why are generic login errors useful?',
+				options: [
+					'They reduce account enumeration',
+					'They encrypt passwords',
+					'They create session tokens',
+					'They patch dependencies',
+				],
+				correctIndex: 0,
+			},
+			{
+				questionText:
+					'What is an appropriate scope for web security testing?',
+				options: [
+					'Systems you own or have explicit permission to test',
+					'Any public website',
+					'Any site without a warning banner',
+					'Only systems with HTTP enabled',
+				],
+				correctIndex: 0,
+			},
+		],
+		network: [
+			{
+				questionText:
+					'What information does a TCP SYN packet normally begin?',
+				options: [
+					'A TCP connection handshake',
+					'A DNS zone transfer',
+					'File encryption',
+					'An ARP cache deletion',
+				],
+				correctIndex: 0,
+			},
+			{
+				questionText: 'What does an open TCP port indicate?',
+				options: [
+					'A service accepted the connection attempt',
+					'The service is vulnerable',
+					'The host has no firewall',
+					'The user is an administrator',
+				],
+				correctIndex: 0,
+			},
+			{
+				questionText:
+					'Which protocol maps IPv4 addresses to local network MAC addresses?',
+				options: ['ARP', 'HTTP', 'TLS', 'SMTP'],
+				correctIndex: 0,
+			},
+			{
+				questionText: 'What is a key sign of ARP spoofing?',
+				options: [
+					'Unexpected MAC address changes for known IPs',
+					'A larger web page',
+					'Expired file timestamps',
+					'A strong password hash',
+				],
+				correctIndex: 0,
+			},
+			{
+				questionText:
+					'Which tool is designed to inspect packet captures interactively?',
+				options: ['Wireshark', 'bcrypt', 'SQLite', 'Git'],
+				correctIndex: 0,
+			},
+			{
+				questionText: 'Why should a scanner use timeouts?',
+				options: [
+					'To avoid waiting indefinitely for responses',
+					'To encrypt every packet',
+					'To change the target address',
+					'To disable logging',
+				],
+				correctIndex: 0,
+			},
+			{
+				questionText: 'What is the principle of least privilege?',
+				options: [
+					'Grant only the access required for a task',
+					'Grant every user administrator access',
+					'Block all audit logs',
+					'Reuse one account everywhere',
+				],
+				correctIndex: 0,
+			},
+			{
+				questionText:
+					'What can packet metadata reveal when payloads are encrypted?',
+				options: [
+					'Endpoints, timing, and protocol behavior',
+					'Every plaintext password',
+					'The server private key',
+					'Deleted disk sectors',
+				],
+				correctIndex: 0,
+			},
+			{
+				questionText:
+					'What should be recorded before authorized network scanning?',
+				options: [
+					'Targets, scope, timing, and permission',
+					'Only the final open ports',
+					'The operator password',
+					'Unrelated user files',
+				],
+				correctIndex: 0,
+			},
+			{
+				questionText: 'What does a firewall default-deny policy mean?',
+				options: [
+					'Traffic is blocked unless explicitly allowed',
+					'All traffic is logged but allowed',
+					'Only DNS is blocked',
+					'Every internal host is trusted',
+				],
+				correctIndex: 0,
+			},
+		],
+		crypto: [
+			{
+				questionText: 'What is the main purpose of encryption?',
+				options: [
+					'Protect confidentiality',
+					'Guarantee availability',
+					'Compress files',
+					'Resolve domain names',
+				],
+				correctIndex: 0,
+			},
+			{
+				questionText: 'What does symmetric encryption use?',
+				options: [
+					'The same secret key for encryption and decryption',
+					'No key',
+					'Only a public key',
+					'A password stored in plaintext',
+				],
+				correctIndex: 0,
+			},
+			{
+				questionText:
+					'Which algorithm is a modern symmetric block cipher?',
+				options: ['AES', 'RSA', 'SHA-256', 'DNSSEC'],
+				correctIndex: 0,
+			},
+			{
+				questionText:
+					'Which RSA padding scheme is intended for encryption?',
+				options: ['OAEP', 'ECB', 'CRC32', 'Base64'],
+				correctIndex: 0,
+			},
+			{
+				questionText:
+					'What property should a cryptographic hash resist?',
+				options: [
+					'Finding two inputs with the same digest',
+					'Being computed on large files',
+					'Producing fixed-size output',
+					'Using binary input',
+				],
+				correctIndex: 0,
+			},
+			{
+				questionText:
+					'Why is SHA-1 unsuitable for collision-sensitive uses?',
+				options: [
+					'Practical collision attacks exist',
+					'It requires a private key',
+					'It cannot hash text',
+					'It always produces random output',
+				],
+				correctIndex: 0,
+			},
+			{
+				questionText:
+					'What does a digital signature primarily provide?',
+				options: [
+					'Integrity and evidence of origin',
+					'Message compression',
+					'Anonymous browsing',
+					'Disk recovery',
+				],
+				correctIndex: 0,
+			},
+			{
+				questionText:
+					'What must be unique when using AES-GCM with one key?',
+				options: [
+					'The nonce',
+					'The file extension',
+					'The username',
+					'The TCP port',
+				],
+				correctIndex: 0,
+			},
+			{
+				questionText: 'What should protect stored passwords?',
+				options: [
+					'A dedicated password-hashing function with salts',
+					'Reversible Base64 encoding',
+					'A fast unsalted hash',
+					'A shared plaintext file',
+				],
+				correctIndex: 0,
+			},
+			{
+				questionText:
+					'Why should applications use established crypto libraries?',
+				options: [
+					'Secure cryptography is easy to implement incorrectly',
+					'Libraries remove the need for keys',
+					'Custom ciphers cannot process bytes',
+					'Libraries make encryption unnecessary',
+				],
+				correctIndex: 0,
+			},
+		],
+		forensics: [
+			{
+				questionText:
+					'What should an examiner analyze whenever practical?',
+				options: [
+					'A verified working copy',
+					'The only original evidence',
+					'An undocumented export',
+					'A randomly modified file',
+				],
+				correctIndex: 0,
+			},
+			{
+				questionText: 'What does chain of custody document?',
+				options: [
+					'Who handled evidence and when',
+					'Only the evidence hash',
+					'The suspect password',
+					'The network topology',
+				],
+				correctIndex: 0,
+			},
+			{
+				questionText: 'Why calculate a hash during acquisition?',
+				options: [
+					'To verify evidence integrity',
+					'To decrypt the disk',
+					'To identify every user',
+					'To increase storage capacity',
+				],
+				correctIndex: 0,
+			},
+			{
+				questionText: 'Which evidence is most volatile?',
+				options: [
+					'RAM contents',
+					'A powered-off optical disc',
+					'A printed report',
+					'A sealed backup tape',
+				],
+				correctIndex: 0,
+			},
+			{
+				questionText: 'What may happen when a file is deleted?',
+				options: [
+					'Its storage may be marked reusable while bytes remain',
+					'Every byte is always overwritten immediately',
+					'The disk is automatically encrypted',
+					'Its metadata becomes a TLS certificate',
+				],
+				correctIndex: 0,
+			},
+			{
+				questionText: 'What is the NTFS Master File Table?',
+				options: [
+					'A collection of file-system records',
+					'A browser cookie database',
+					'A packet capture format',
+					'A password algorithm',
+				],
+				correctIndex: 0,
+			},
+			{
+				questionText:
+					'Why normalize timestamps during timeline analysis?',
+				options: [
+					'Sources may use different time zones or clocks',
+					'To remove all metadata',
+					'To encrypt log files',
+					'To change file ownership',
+				],
+				correctIndex: 0,
+			},
+			{
+				questionText: 'What can browser artifacts include?',
+				options: [
+					'History, downloads, cache, and cookies',
+					'Only RAM pages',
+					'Only firewall rules',
+					'Only certificate private keys',
+				],
+				correctIndex: 0,
+			},
+			{
+				questionText: 'What should a forensic report separate clearly?',
+				options: [
+					'Observed facts and analyst interpretation',
+					'File names and extensions',
+					'Users and timestamps',
+					'Tools and versions',
+				],
+				correctIndex: 0,
+			},
+			{
+				questionText: 'Why record forensic tool versions?',
+				options: [
+					'To support repeatability and explain behavior',
+					'To make evidence writable',
+					'To bypass access control',
+					'To avoid hashing evidence',
+				],
+				correctIndex: 0,
+			},
+		],
+		binary: [
+			{
+				questionText: 'What is a stack buffer overflow?',
+				options: [
+					'Writing beyond a stack buffer boundary',
+					'Encrypting a stack frame',
+					'Compressing a binary',
+					'Resolving a hostname',
+				],
+				correctIndex: 0,
+			},
+			{
+				questionText: 'What does NX memory protection aim to prevent?',
+				options: [
+					'Executing code from non-executable data pages',
+					'Reading all process memory',
+					'Opening network sockets',
+					'Using shared libraries',
+				],
+				correctIndex: 0,
+			},
+			{
+				questionText: 'What does ASLR randomize?',
+				options: [
+					'Memory layout locations',
+					'Source-code indentation',
+					'Packet checksums',
+					'Password length',
+				],
+				correctIndex: 0,
+			},
+			{
+				questionText: 'What is return-oriented programming?',
+				options: [
+					'Chaining existing instruction sequences',
+					'Writing a new encryption algorithm',
+					'Recovering deleted files',
+					'Parsing HTTP cookies',
+				],
+				correctIndex: 0,
+			},
+			{
+				questionText: 'What is a debugger used for?',
+				options: [
+					'Inspecting program execution and state',
+					'Issuing TLS certificates',
+					'Filtering email',
+					'Managing DNS records',
+				],
+				correctIndex: 0,
+			},
+			{
+				questionText: 'What does a stack canary help detect?',
+				options: [
+					'Stack corruption before a function returns',
+					'ARP spoofing',
+					'Weak certificate chains',
+					'Deleted browser history',
+				],
+				correctIndex: 0,
+			},
+			{
+				questionText: 'Why identify the target architecture first?',
+				options: [
+					'Instruction set and calling conventions affect analysis',
+					'It reveals every password',
+					'It disables memory protections',
+					'It removes the need for authorization',
+				],
+				correctIndex: 0,
+			},
+			{
+				questionText: 'What is a function calling convention?',
+				options: [
+					'Rules for arguments, returns, and register usage',
+					'A disk partition format',
+					'A web authentication method',
+					'A packet filtering rule',
+				],
+				correctIndex: 0,
+			},
+			{
+				questionText:
+					'What should happen before testing a binary exploit?',
+				options: [
+					'Confirm authorization and use an isolated lab',
+					'Run it on a public server',
+					'Disable all logging',
+					'Upload it to unrelated systems',
+				],
+				correctIndex: 0,
+			},
+			{
+				questionText: 'Why document a crash input?',
+				options: [
+					'To reproduce and diagnose the failure',
+					'To hide the affected version',
+					'To erase the stack',
+					'To change the CPU architecture',
+				],
+				correctIndex: 0,
+			},
+		],
+		osint: [
+			{
+				questionText: 'What is OSINT?',
+				options: [
+					'Intelligence derived from publicly available sources',
+					'Unauthorized private database access',
+					'A password-cracking algorithm',
+					'A disk encryption mode',
+				],
+				correctIndex: 0,
+			},
+			{
+				questionText:
+					'Why should an investigator preserve source URLs and timestamps?',
+				options: [
+					'Online content can change or disappear',
+					'URLs contain encryption keys',
+					'Timestamps always prove identity',
+					'Browsers cannot save pages',
+				],
+				correctIndex: 0,
+			},
+			{
+				questionText: 'What does corroboration mean in OSINT?',
+				options: [
+					'Confirming a claim with independent evidence',
+					'Repeating one source many times',
+					'Removing contradictory facts',
+					'Publishing personal data',
+				],
+				correctIndex: 0,
+			},
+			{
+				questionText: 'Which image detail may assist geolocation?',
+				options: [
+					'Signs, landmarks, terrain, and shadows',
+					'Only the filename',
+					'Only image dimensions',
+					'Only compression level',
+				],
+				correctIndex: 0,
+			},
+			{
+				questionText: 'What can EXIF metadata contain?',
+				options: [
+					'Camera, time, and sometimes location data',
+					'Every website password',
+					'A full packet capture',
+					'Database permissions',
+				],
+				correctIndex: 0,
+			},
+			{
+				questionText: 'Why should visual clues be cross-checked?',
+				options: [
+					'Similar-looking places and outdated imagery can mislead',
+					'Images never contain metadata',
+					'Maps cannot show roads',
+					'Search engines always agree',
+				],
+				correctIndex: 0,
+			},
+			{
+				questionText: 'What is a responsible OSINT practice?',
+				options: [
+					'Collect only what is necessary for an authorized purpose',
+					'Publish unrelated personal details',
+					'Contact every person discovered',
+					'Bypass private account controls',
+				],
+				correctIndex: 0,
+			},
+			{
+				questionText: 'What does reverse image search help identify?',
+				options: [
+					'Other appearances or sources of an image',
+					'Encrypted file contents',
+					'Open TCP ports',
+					'RAM processes',
+				],
+				correctIndex: 0,
+			},
+			{
+				questionText:
+					'Why distinguish event time from publication time?',
+				options: [
+					'A post may describe an earlier event',
+					'They are always identical',
+					'Publication time is encrypted',
+					'Event time cannot be estimated',
+				],
+				correctIndex: 0,
+			},
+			{
+				questionText: 'What strengthens a geolocation conclusion?',
+				options: [
+					'Several independent clues that agree',
+					'One ambiguous object',
+					'A guessed filename',
+					'An unverified repost',
+				],
+				correctIndex: 0,
+			},
+		],
+	}
+
 	// Insert tags
 	const allTagNames = [...new Set(CHALLENGES.flatMap((c) => c.tagNames))]
 	const insertedTags = await db
@@ -1779,19 +2414,58 @@ async function seed() {
 
 	console.log(`✅ Inserted ${insertedTags.length} tags`)
 
-	const tagMap = Object.fromEntries(
-		insertedTags.map((t) => [t.name, t.id]),
-	)
+	const tagMap = Object.fromEntries(insertedTags.map((t) => [t.name, t.id]))
 
 	// Insert challenges
 	const insertedChallenges = await db
 		.insert(challenges)
-		.values(
-			CHALLENGES.map(({ tagNames: _, ...c }) => c),
-		)
+		.values(CHALLENGES.map(({ tagNames: _, ...c }) => c))
 		.returning()
 
 	console.log(`✅ Inserted ${insertedChallenges.length} challenges`)
+
+	for (const [challengeIndex, challenge] of insertedChallenges.entries()) {
+		const quiz = CHALLENGE_QUIZ_BANKS[CHALLENGES[challengeIndex].category]
+		if (!quiz || quiz.length !== 10) {
+			throw new Error(
+				`Challenge ${CHALLENGES[challengeIndex].name} must have exactly 10 quiz questions`,
+			)
+		}
+
+		for (const [questionIndex, question] of quiz.entries()) {
+			const [insertedQuestion] = await db
+				.insert(challengeQuizQuestions)
+				.values({
+					challengeId: challenge.id,
+					questionText: question.questionText,
+					orderIndex: questionIndex,
+				})
+				.returning({ id: challengeQuizQuestions.id })
+
+			const rotation =
+				(challengeIndex + questionIndex) % question.options.length
+			const rotatedOptions = question.options.map(
+				(_, optionIndex) =>
+					question.options[
+						(optionIndex + rotation) % question.options.length
+					],
+			)
+			const correctOptionIndex =
+				(question.correctIndex - rotation + question.options.length) %
+				question.options.length
+
+			await db.insert(challengeQuizOptions).values(
+				rotatedOptions.map((optionText, optionIndex) => ({
+					questionId: insertedQuestion.id,
+					optionText,
+					isCorrect: optionIndex === correctOptionIndex,
+					orderIndex: optionIndex,
+				})),
+			)
+		}
+	}
+
+	console.log('✅ Inserted 10 quiz questions for each challenge')
 
 	// Insert challenge-tag associations
 	const challengeTagValues = insertedChallenges.flatMap((ch, i) =>

@@ -9,7 +9,7 @@ import {
 	pgSchema,
 } from 'drizzle-orm/pg-core'
 
-export const cyberspaceSchema = pgSchema('cyberspace');
+export const cyberspaceSchema = pgSchema('cyberspace')
 
 export const users = cyberspaceSchema.table('users', {
 	id: integer().primaryKey().generatedAlwaysAsIdentity(),
@@ -93,16 +93,19 @@ export const usersToLessons = cyberspaceSchema.table(
 	(t) => [primaryKey({ columns: [t.userId, t.lessonId] })],
 )
 
-export const challengeQuestions = cyberspaceSchema.table('challenge_questions', {
-	id: integer().primaryKey().generatedAlwaysAsIdentity(),
-	lessonId: integer('lesson_id')
-		.notNull()
-		.references(() => lessons.id),
-	questionText: text('question_text').notNull(),
-	type: varchar({ length: 20 }).notNull().default('multiple_choice'),
-	correctAnswer: text('correct_answer'),
-	orderIndex: integer('order_index').notNull().default(0),
-})
+export const challengeQuestions = cyberspaceSchema.table(
+	'challenge_questions',
+	{
+		id: integer().primaryKey().generatedAlwaysAsIdentity(),
+		lessonId: integer('lesson_id')
+			.notNull()
+			.references(() => lessons.id),
+		questionText: text('question_text').notNull(),
+		type: varchar({ length: 20 }).notNull().default('multiple_choice'),
+		correctAnswer: text('correct_answer'),
+		orderIndex: integer('order_index').notNull().default(0),
+	},
+)
 
 export const challengeOptions = cyberspaceSchema.table('challenge_options', {
 	id: integer().primaryKey().generatedAlwaysAsIdentity(),
@@ -202,6 +205,35 @@ export const challenges = cyberspaceSchema.table('challenges', {
 	createdAt: timestamp('created_at').defaultNow().notNull(),
 })
 
+export const challengeQuizQuestions = cyberspaceSchema.table(
+	'challenge_quiz_questions',
+	{
+		id: integer().primaryKey().generatedAlwaysAsIdentity(),
+		challengeId: integer('challenge_id')
+			.notNull()
+			.references(() => challenges.id, { onDelete: 'cascade' }),
+		questionText: text('question_text').notNull(),
+		orderIndex: integer('order_index').notNull(),
+	},
+	(t) => [unique().on(t.challengeId, t.orderIndex)],
+)
+
+export const challengeQuizOptions = cyberspaceSchema.table(
+	'challenge_quiz_options',
+	{
+		id: integer().primaryKey().generatedAlwaysAsIdentity(),
+		questionId: integer('question_id')
+			.notNull()
+			.references(() => challengeQuizQuestions.id, {
+				onDelete: 'cascade',
+			}),
+		optionText: text('option_text').notNull(),
+		isCorrect: boolean('is_correct').notNull().default(false),
+		orderIndex: integer('order_index').notNull(),
+	},
+	(t) => [unique().on(t.questionId, t.orderIndex)],
+)
+
 export const tags = cyberspaceSchema.table('tags', {
 	id: integer().primaryKey().generatedAlwaysAsIdentity(),
 	name: varchar({ length: 255 }).notNull().unique(),
@@ -234,13 +266,16 @@ export const userChallenges = cyberspaceSchema.table(
 	(t) => [primaryKey({ columns: [t.userId, t.challengeId] })],
 )
 
-export const passwordResetTokens = cyberspaceSchema.table('password_reset_tokens', {
-	id: integer().primaryKey().generatedAlwaysAsIdentity(),
-	userId: integer('user_id')
-		.notNull()
-		.references(() => users.id, { onDelete: 'cascade' }),
-	token: varchar({ length: 255 }).notNull().unique(),
-	expiresAt: timestamp('expires_at').notNull(),
-	usedAt: timestamp('used_at'),
-	createdAt: timestamp('created_at').defaultNow().notNull(),
-})
+export const passwordResetTokens = cyberspaceSchema.table(
+	'password_reset_tokens',
+	{
+		id: integer().primaryKey().generatedAlwaysAsIdentity(),
+		userId: integer('user_id')
+			.notNull()
+			.references(() => users.id, { onDelete: 'cascade' }),
+		token: varchar({ length: 255 }).notNull().unique(),
+		expiresAt: timestamp('expires_at').notNull(),
+		usedAt: timestamp('used_at'),
+		createdAt: timestamp('created_at').defaultNow().notNull(),
+	},
+)

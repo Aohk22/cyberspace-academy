@@ -1,10 +1,30 @@
-import { Search, Flag, CheckCircle2, XCircle, Send, Trophy, Users, X, Filter, Globe, Network, Lock, Fingerprint, Binary, Eye } from 'lucide-react'
+import {
+	Search,
+	Flag,
+	CheckCircle2,
+	XCircle,
+	Send,
+	Trophy,
+	Users,
+	X,
+	Filter,
+	Globe,
+	Network,
+	Lock,
+	Fingerprint,
+	Binary,
+	Eye,
+} from 'lucide-react'
 import { useLoaderData, useSearchParams, useFetcher } from 'react-router'
-import { use, useDeferredValue, useState, Suspense } from 'react'
+import { use, useDeferredValue, useEffect, useState, Suspense } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
 import type { Route } from './+types/Challenges'
 import type { ChallengeView } from '~/.server/database/types'
-import { getChallenges, submitFlag } from '~/.server/queries/challenges'
+import {
+	getChallenges,
+	submitChallengeQuiz,
+	submitFlag,
+} from '~/.server/queries/challenges'
 import { userContext } from '~/context'
 import { NoUserContextError } from '~/error'
 import { z } from 'zod'
@@ -82,7 +102,24 @@ export async function action({ context, request }: Route.ActionArgs) {
 		const challengeId = z.coerce.number().parse(form.get('challengeId'))
 		const flag = z.string().parse(form.get('flag'))
 
-		return submitFlag({ challengeId, userId: user.id, flag })
+		return {
+			kind: 'flag' as const,
+			challengeId,
+			...(await submitFlag({ challengeId, userId: user.id, flag })),
+		}
+	}
+
+	if (intent === 'submit-quiz') {
+		const challengeId = z.coerce.number().parse(form.get('challengeId'))
+		const answers = z
+			.record(z.string(), z.coerce.number())
+			.parse(JSON.parse(z.string().parse(form.get('answers'))))
+
+		return {
+			kind: 'quiz' as const,
+			challengeId,
+			...(await submitChallengeQuiz({ challengeId, answers })),
+		}
 	}
 
 	return { error: 'Unknown intent' }
@@ -135,8 +172,8 @@ function ChallengesInner({ challenges }: { challenges: ChallengeView[] }) {
 	const normalizedSearch = deferredSearchQuery.trim().toLowerCase()
 	const filtered = normalizedSearch
 		? challenges.filter((c) =>
-			c.name.toLowerCase().includes(normalizedSearch),
-		)
+				c.name.toLowerCase().includes(normalizedSearch),
+			)
 		: challenges
 
 	const solvedCount = challenges.filter((c) => c.completed).length
@@ -154,18 +191,14 @@ function ChallengesInner({ challenges }: { challenges: ChallengeView[] }) {
 					<div className="flex items-center gap-1.5">
 						<CheckCircle2 className="w-4 h-4 text-primary" />
 						<span>
-							<span className="font-semibold">
-								{solvedCount}
-							</span>
+							<span className="font-semibold">{solvedCount}</span>
 							/{challenges.length}
 						</span>
 					</div>
 					<div className="flex items-center gap-1.5">
 						<Trophy className="w-4 h-4" />
 						<span>
-							<span className="font-semibold">
-								{totalPoints}
-							</span>{' '}
+							<span className="font-semibold">{totalPoints}</span>{' '}
 							pts
 						</span>
 					</div>
@@ -204,10 +237,11 @@ function ChallengesInner({ challenges }: { challenges: ChallengeView[] }) {
 				<div className="relative">
 					<button
 						onClick={() => setFilterOpen(!filterOpen)}
-						className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border transition-all ${hasActiveFilters
-							? 'bg-foreground-elevated border-foreground-active text-foreground-text'
-							: 'bg-foreground border-foreground-elevated text-foreground-text hover:text-foreground-text-secondary hover:border-foreground-active'
-							}`}
+						className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border transition-all ${
+							hasActiveFilters
+								? 'bg-foreground-elevated border-foreground-active text-foreground-text'
+								: 'bg-foreground border-foreground-elevated text-foreground-text hover:text-foreground-text-secondary hover:border-foreground-active'
+						}`}
 					>
 						<Filter className="w-3.5 h-3.5" />
 						Filters
@@ -232,10 +266,11 @@ function ChallengesInner({ challenges }: { challenges: ChallengeView[] }) {
 											onClick={() =>
 												setParam('category', '')
 											}
-											className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all ${!activeCategory
-												? 'bg-foreground-active text-foreground-text'
-												: 'text-foreground-text hover:text-foreground-text-secondary'
-												}`}
+											className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all ${
+												!activeCategory
+													? 'bg-foreground-active text-foreground-text'
+													: 'text-foreground-text hover:text-foreground-text-secondary'
+											}`}
 										>
 											All
 										</button>
@@ -250,10 +285,11 @@ function ChallengesInner({ challenges }: { challenges: ChallengeView[] }) {
 															: cat,
 													)
 												}
-												className={`px-2.5 py-1 rounded-lg text-[10px] font-bold capitalize border transition-all ${activeCategory === cat
-													? `${categoryStyles[cat]}`
-													: 'border-transparent text-foreground-text hover:text-foreground-text-secondary'
-													}`}
+												className={`px-2.5 py-1 rounded-lg text-[10px] font-bold capitalize border transition-all ${
+													activeCategory === cat
+														? `${categoryStyles[cat]}`
+														: 'border-transparent text-foreground-text hover:text-foreground-text-secondary'
+												}`}
 											>
 												{cat}
 											</button>
@@ -270,10 +306,11 @@ function ChallengesInner({ challenges }: { challenges: ChallengeView[] }) {
 											onClick={() =>
 												setParam('difficulty', '')
 											}
-											className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all ${!activeDifficulty
-												? 'bg-foreground-active text-foreground-text'
-												: 'text-foreground-text hover:text-foreground-text-secondary'
-												}`}
+											className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all ${
+												!activeDifficulty
+													? 'bg-foreground-active text-foreground-text'
+													: 'text-foreground-text hover:text-foreground-text-secondary'
+											}`}
 										>
 											All
 										</button>
@@ -289,10 +326,11 @@ function ChallengesInner({ challenges }: { challenges: ChallengeView[] }) {
 															: diff,
 													)
 												}
-												className={`px-2.5 py-1 rounded-lg text-[10px] font-bold capitalize transition-all ${activeDifficulty === diff
-													? `${difficultyStyles[diff]}`
-													: 'text-foreground-text hover:text-foreground-text-secondary'
-													}`}
+												className={`px-2.5 py-1 rounded-lg text-[10px] font-bold capitalize transition-all ${
+													activeDifficulty === diff
+														? `${difficultyStyles[diff]}`
+														: 'text-foreground-text hover:text-foreground-text-secondary'
+												}`}
 											>
 												{diff}
 											</button>
@@ -344,9 +382,7 @@ function ChallengesInner({ challenges }: { challenges: ChallengeView[] }) {
 						<ChallengeCard
 							key={challenge.id}
 							challenge={challenge}
-							onClick={() =>
-								setSelectedChallenge(challenge)
-							}
+							onClick={() => setSelectedChallenge(challenge)}
 						/>
 					))}
 				</div>
@@ -384,17 +420,19 @@ function ChallengeCard({
 				hover:border-foreground-active 
 				hover:bg-foreground/80 
 				active:bg-foreground/20
-				${challenge.completed
-					? 'border-primary/30 bg-primary/5'
-					: 'border-foreground-elevated bg-foreground/50'
+				${
+					challenge.completed
+						? 'border-primary/30 bg-primary/5'
+						: 'border-foreground-elevated bg-foreground/50'
 				}`}
 		>
 			<div className="flex items-start gap-4">
 				{/* Category Icon */}
 				<div
-					className={`w-10 h-10 shrink-0 rounded-lg flex items-center justify-center ${categoryStyles[challenge.category] ||
+					className={`w-10 h-10 shrink-0 rounded-lg flex items-center justify-center ${
+						categoryStyles[challenge.category] ||
 						'text-foreground-text bg-foreground-elevated'
-						}`}
+					}`}
 				>
 					{(() => {
 						const Icon = categoryIcons[challenge.category]
@@ -408,8 +446,9 @@ function ChallengeCard({
 							{challenge.name}
 						</h3>
 						<span
-							className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full capitalize ${difficultyStyles[challenge.difficulty]
-								}`}
+							className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full capitalize ${
+								difficultyStyles[challenge.difficulty]
+							}`}
 						>
 							{challenge.difficulty}
 						</span>
@@ -418,9 +457,7 @@ function ChallengeCard({
 						{challenge.description}
 					</p>
 					<div className="flex items-center gap-3 text-[11px] text-foreground-text-muted">
-						<span className="capitalize">
-							{challenge.category}
-						</span>
+						<span className="capitalize">{challenge.category}</span>
 						<span className="text-foreground-text-muted">|</span>
 						<span>
 							{challenge.solveCount} solve
@@ -453,13 +490,42 @@ function ChallengePopup({
 	onClose: () => void
 }) {
 	const fetcher = useFetcher()
+	const [answers, setAnswers] = useState<Record<number, number>>({})
 	const isSubmitting = fetcher.state !== 'idle'
 	const result = fetcher.data as
-		| { correct: boolean; points?: number }
+		| {
+				kind: 'flag'
+				challengeId: number
+				correct: boolean
+				points?: number
+		  }
+		| {
+				kind: 'quiz'
+				challengeId: number
+				score: number
+				total: number
+				flag?: string
+		  }
 		| { error: string }
 		| null
-	const isCorrect =
-		result && 'correct' in result ? result.correct : null
+	const challengeResult =
+		result &&
+		'challengeId' in result &&
+		result.challengeId === challenge?.id
+			? result
+			: null
+	const flagResult = challengeResult?.kind === 'flag' ? challengeResult : null
+	const quizResult = challengeResult?.kind === 'quiz' ? challengeResult : null
+
+	useEffect(() => {
+		setAnswers({})
+	}, [challenge?.id])
+
+	const allQuestionsAnswered =
+		challenge !== null &&
+		challenge.quizQuestions.every(
+			(question) => answers[question.id] !== undefined,
+		)
 
 	return (
 		<AnimatePresence>
@@ -482,12 +548,16 @@ function ChallengePopup({
 						<div className="flex items-start justify-between gap-4 p-6 border-b border-foreground-elevated">
 							<div className="flex items-center gap-3">
 								<div
-									className={`w-12 h-12 rounded-xl flex items-center justify-center ${categoryStyles[challenge.category]
-										}`}
+									className={`w-12 h-12 rounded-xl flex items-center justify-center ${
+										categoryStyles[challenge.category]
+									}`}
 								>
 									{(() => {
-										const Icon = categoryIcons[challenge.category]
-										return Icon ? <Icon className="w-6 h-6" /> : null
+										const Icon =
+											categoryIcons[challenge.category]
+										return Icon ? (
+											<Icon className="w-6 h-6" />
+										) : null
 									})()}
 								</div>
 								<div>
@@ -496,14 +566,20 @@ function ChallengePopup({
 									</h2>
 									<div className="flex items-center gap-2 mt-1">
 										<span
-											className={`text-[10px] font-bold px-2 py-0.5 rounded-full capitalize border ${categoryStyles[challenge.category]
-												}`}
+											className={`text-[10px] font-bold px-2 py-0.5 rounded-full capitalize border ${
+												categoryStyles[
+													challenge.category
+												]
+											}`}
 										>
 											{challenge.category}
 										</span>
 										<span
-											className={`text-[10px] font-bold px-2 py-0.5 rounded-full capitalize ${difficultyStyles[challenge.difficulty]
-												}`}
+											className={`text-[10px] font-bold px-2 py-0.5 rounded-full capitalize ${
+												difficultyStyles[
+													challenge.difficulty
+												]
+											}`}
 										>
 											{challenge.difficulty}
 										</span>
@@ -565,42 +641,155 @@ function ChallengePopup({
 							</div>
 
 							{/* Feedback Messages */}
-							{isCorrect === true && (
+							{flagResult?.correct === true && (
 								<div className="rounded-lg border border-primary/30 bg-primary/10 px-4 py-3 text-sm text-primary flex items-center gap-2">
 									<CheckCircle2 className="w-4 h-4" />
 									<span>
 										Correct! +
-										{result && 'points' in result
-											? result.points
-											: challenge.points}{' '}
+										{flagResult.points ?? challenge.points}{' '}
 										pts
 									</span>
 								</div>
 							)}
-							{isCorrect === false && (
+							{flagResult?.correct === false && (
 								<div className="rounded-lg border border-error/30 bg-error/10 px-4 py-3 text-sm text-error flex items-center gap-2">
 									<XCircle className="w-4 h-4" />
 									<span>Incorrect flag. Try again.</span>
 								</div>
 							)}
-							{result && 'error' in result && (
-								<div className="rounded-lg border border-error/30 bg-error/10 px-4 py-3 text-sm text-error flex items-center gap-2">
-									<XCircle className="w-4 h-4" />
-									<span>{result.error}</span>
+							{quizResult && (
+								<div
+									className={`rounded-lg border px-4 py-3 text-sm flex items-center gap-2 ${
+										quizResult.score === quizResult.total
+											? 'border-primary/30 bg-primary/10 text-primary'
+											: 'border-error/30 bg-error/10 text-error'
+									}`}
+								>
+									{quizResult.score === quizResult.total ? (
+										<CheckCircle2 className="w-4 h-4" />
+									) : (
+										<XCircle className="w-4 h-4" />
+									)}
+									<span>
+										Score: {quizResult.score}/
+										{quizResult.total}.{' '}
+										{quizResult.flag
+											? 'Perfect score! Your flag is shown below.'
+											: 'Review your answers and try again.'}
+									</span>
 								</div>
 							)}
 							{challenge.completed && (
 								<div className="rounded-lg border border-primary/30 bg-primary/10 px-4 py-3 text-sm text-primary flex items-center gap-2">
 									<CheckCircle2 className="w-4 h-4" />
 									<span>
-										You have already solved this
-										challenge.
+										You have already solved this challenge.
 									</span>
 								</div>
 							)}
 
-							{/* Flag Submission */}
+							{/* Multiple-choice quiz */}
 							{!challenge.completed && (
+								<fetcher.Form
+									method="post"
+									className="space-y-5"
+								>
+									<input
+										type="hidden"
+										name="intent"
+										value="submit-quiz"
+									/>
+									<input
+										type="hidden"
+										name="challengeId"
+										value={challenge.id}
+									/>
+									<input
+										type="hidden"
+										name="answers"
+										value={JSON.stringify(answers)}
+									/>
+									<div>
+										<h3 className="text-sm font-bold text-foreground-text">
+											Knowledge check
+										</h3>
+										<p className="mt-1 text-xs text-foreground-text-muted">
+											Answer all 10 questions correctly to
+											reveal the flag. You can retry as
+											many times as needed.
+										</p>
+									</div>
+									{challenge.quizQuestions.map(
+										(question, questionIndex) => (
+											<fieldset
+												key={question.id}
+												className="rounded-lg border border-foreground-elevated p-4"
+											>
+												<legend className="px-1 text-sm font-semibold text-foreground-text">
+													{questionIndex + 1}.{' '}
+													{question.questionText}
+												</legend>
+												<div className="mt-3 space-y-2">
+													{question.options.map(
+														(option) => (
+															<label
+																key={option.id}
+																className="flex cursor-pointer items-start gap-2 rounded-md px-2 py-1.5 text-sm text-foreground-text-secondary hover:bg-foreground-elevated"
+															>
+																<input
+																	type="radio"
+																	name={`question-${question.id}`}
+																	value={
+																		option.id
+																	}
+																	checked={
+																		answers[
+																			question
+																				.id
+																		] ===
+																		option.id
+																	}
+																	onChange={() =>
+																		setAnswers(
+																			(
+																				current,
+																			) => ({
+																				...current,
+																				[question.id]:
+																					option.id,
+																			}),
+																		)
+																	}
+																/>
+																<span>
+																	{
+																		option.optionText
+																	}
+																</span>
+															</label>
+														),
+													)}
+												</div>
+											</fieldset>
+										),
+									)}
+									<button
+										type="submit"
+										disabled={
+											isSubmitting ||
+											!allQuestionsAnswered
+										}
+										className="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-foreground-text disabled:opacity-40"
+									>
+										{isSubmitting
+											? 'Checking...'
+											: 'Check answers'}
+									</button>
+								</fetcher.Form>
+							)}
+
+							{/* Flag Submission */}
+							{!challenge.completed && quizResult?.flag && (
 								<fetcher.Form
 									method="post"
 									className="space-y-3"
@@ -617,13 +806,14 @@ function ChallengePopup({
 									/>
 									<div>
 										<label className="block text-xs font-medium text-foreground-text mb-1.5">
-											Flag
+											Flag unlocked
 										</label>
 										<div className="flex items-center gap-2">
 											<input
 												type="text"
 												name="flag"
 												placeholder="flag{...}"
+												defaultValue={quizResult.flag}
 												required
 												disabled={isSubmitting}
 												className="flex-1 rounded-lg border border-foreground-active bg-background px-3 py-2.5 text-sm text-foreground-text outline-none transition focus:border-primary/40 focus:ring-2 focus:ring-primary/10 disabled:opacity-50 font-mono"

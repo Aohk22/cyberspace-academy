@@ -15,6 +15,8 @@ import {
 	pathChallenges,
 	passwordResetTokens,
 	challenges,
+	challengeQuizQuestions,
+	challengeQuizOptions,
 	tags,
 	challengeTags,
 	userChallenges,
@@ -35,6 +37,8 @@ export type ChallengeOption = typeof challengeOptions.$inferSelect
 export type ChallengeSubmission = typeof challengeSubmissions.$inferSelect
 export type LearningPath = typeof learningPaths.$inferSelect
 export type Challenge = typeof challenges.$inferSelect
+export type ChallengeQuizQuestion = typeof challengeQuizQuestions.$inferSelect
+export type ChallengeQuizOption = typeof challengeQuizOptions.$inferSelect
 export type Tag = typeof tags.$inferSelect
 export type ChallengeTag = typeof challengeTags.$inferSelect
 export type UserChallenge = typeof userChallenges.$inferSelect
@@ -54,6 +58,11 @@ export const learningPathSchema = createSelectSchema(learningPaths)
 export const passwordResetTokenSchema = createSelectSchema(passwordResetTokens)
 export const pathCourseSchema = createSelectSchema(pathCourses)
 export const challengeSchema = createSelectSchema(challenges)
+export const challengeQuizQuestionSchema = createSelectSchema(
+	challengeQuizQuestions,
+)
+export const challengeQuizOptionSchema =
+	createSelectSchema(challengeQuizOptions)
 export const tagSchema = createSelectSchema(tags)
 export const challengeTagSchema = createSelectSchema(challengeTags)
 export const userChallengeSchema = createSelectSchema(userChallenges)
@@ -127,11 +136,21 @@ export const learningPathDetailSchema = learningPathWithCountSchema.extend({
 
 export type LearningPathDetail = z.infer<typeof learningPathDetailSchema>
 
-export const challengeViewSchema = challengeSchema.extend({
+export const publicChallengeQuizOptionSchema = challengeQuizOptionSchema.omit({
+	questionId: true,
+	isCorrect: true,
+})
+
+export const publicChallengeQuizQuestionSchema = challengeQuizQuestionSchema
+	.omit({ challengeId: true })
+	.extend({ options: z.array(publicChallengeQuizOptionSchema) })
+
+export const challengeViewSchema = challengeSchema.omit({ flag: true }).extend({
 	solveCount: z.coerce.number(),
 	completed: z.coerce.boolean(),
 	tags: z.array(z.string()),
 	createdAt: z.coerce.date(),
+	quizQuestions: z.array(publicChallengeQuizQuestionSchema),
 })
 
 export type ChallengeView = z.infer<typeof challengeViewSchema>
