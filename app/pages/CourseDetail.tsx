@@ -4,10 +4,9 @@ import {
 	useLoaderData,
 	useNavigation,
 	Await,
-	Form,
 	useFetcher,
 } from 'react-router'
-import { Suspense, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import CoursePreviewCard from '~/components/CoursePreviewCard'
 import {
 	Play,
@@ -17,7 +16,6 @@ import {
 	Star,
 	ChevronRight,
 	Send,
-	ThumbsUp,
 } from 'lucide-react'
 import { userContext } from '~/context'
 import type { Route } from './+types/CourseDetail'
@@ -28,6 +26,7 @@ import { db } from '~/.server/database/connection'
 import { usersToCourses, reviews } from '~/.server/database/schema'
 import { formatLessonLength } from '~/utils/format-course-length'
 import { z } from 'zod'
+import { and, eq } from 'drizzle-orm'
 
 export async function loader({ context, params }: Route.LoaderArgs) {
 	const user = context.get(userContext)
@@ -69,12 +68,37 @@ export async function action({ context, params, request }: Route.ActionArgs) {
 	}
 
 	if (intent === 'review') {
-		const rating = z.coerce.number().parse(formData.get('rating'))
-		const content = z.string().parse(formData.get('content'))
+		const review = z
+			.object({
+				rating: z.coerce.number().int().min(1).max(5),
+				content: z.string().trim().min(1).max(255),
+			})
+			.safeParse({
+				rating: formData.get('rating'),
+				content: formData.get('content'),
+			})
 
-		await db.insert(reviews).values({ userId, courseId, rating, content })
+		if (!review.success) {
+			return { ok: false, error: 'Enter a review of up to 255 characters.' }
+		}
 
-		return redirect(new URL(request.url).pathname)
+		const enrollment = await db
+			.select({ userId: usersToCourses.userId })
+			.from(usersToCourses)
+			.where(
+				and(
+					eq(usersToCourses.userId, userId),
+					eq(usersToCourses.courseId, courseId),
+				),
+			)
+
+		if (enrollment.length === 0) {
+			return { ok: false, error: 'Enroll in this course before reviewing it.' }
+		}
+
+		await db.insert(reviews).values({ userId, courseId, ...review.data })
+
+		return { ok: true }
 	}
 
 	return null
@@ -146,6 +170,17 @@ function CourseDetailInner({
 	const [reviewRating, setReviewRating] = useState(5)
 	const [reviewContent, setReviewContent] = useState('')
 	const reviewFetcher = useFetcher()
+	const reviewResult = reviewFetcher.data as
+		| { ok: true }
+		| { ok: false; error: string }
+		| undefined
+
+	useEffect(() => {
+		if (reviewResult?.ok) {
+			setReviewContent('')
+			setReviewRating(5)
+		}
+	}, [reviewResult])
 
 	return (
 		<div className="space-y-8">
@@ -344,6 +379,7 @@ function CourseDetailInner({
 							<textarea
 								name="content"
 								required
+								maxLength={255}
 								rows={3}
 								placeholder="Share your thoughts about this course..."
 								value={reviewContent}
@@ -353,16 +389,32 @@ function CourseDetailInner({
 								className="w-full px-4 py-3 bg-foreground-elevated border border-foreground-active rounded-xl text-sm text-foreground-text placeholder-foreground-text-muted focus:bg-foreground-active focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none transition-all resize-none"
 							/>
 							<div className="flex justify-end mt-3">
+								<div
+									aria-live="polite"
+									className="mr-auto self-center text-sm"
+								>
+									{reviewResult?.ok ? (
+										<span className="text-primary">
+											Review submitted.
+										</span>
+									) : reviewResult?.error ? (
+										<span className="text-red-500">
+											{reviewResult.error}
+										</span>
+									) : null}
+								</div>
 								<button
 									type="submit"
 									disabled={
 										!reviewContent.trim() ||
-										reviewFetcher.state === 'submitting'
+										reviewFetcher.state !== 'idle'
 									}
 									className="flex items-center gap-2 px-4 py-2 bg-primary text-foreground-text rounded-xl text-sm font-bold hover:bg-primary transition-all disabled:opacity-50"
 								>
 									<Send className="w-4 h-4" />
-									Submit Review
+									{reviewFetcher.state === 'idle'
+										? 'Submit Review'
+										: 'Submitting...'}
 								</button>
 							</div>
 						</reviewFetcher.Form>
