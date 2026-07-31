@@ -1,6 +1,5 @@
 import {
 	Search,
-	Flag,
 	CheckCircle2,
 	XCircle,
 	Send,
@@ -20,8 +19,15 @@ import { useLoaderData, useSearchParams, useFetcher, Link } from 'react-router'
 import { use, useDeferredValue, useState, Suspense } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
 import type { Route } from './+types/Challenges'
-import type { ChallengeView } from '~/.server/database/types'
-import { getChallenges, submitFlag } from '~/.server/queries/challenges'
+import type {
+	ChallengeQuizQuestionView,
+	ChallengeView,
+} from '~/.server/database/types'
+import {
+	getChallengeQuizQuestions,
+	getChallenges,
+	submitChallengeQuiz,
+} from '~/.server/queries/challenges'
 import { userContext } from '~/context'
 import { NoUserContextError } from '~/error'
 import { z } from 'zod'
@@ -83,6 +89,7 @@ export async function loader({ context, request }: Route.LoaderArgs) {
 
 	return {
 		canSubmit,
+		quizQuestions: getChallengeQuizQuestions(),
 		challenges: getChallenges({
 			userId: user.id,
 			category,
@@ -99,28 +106,37 @@ export async function action({ context, request }: Route.ActionArgs) {
 	const form = await request.formData()
 	const intent = form.get('intent')
 
-	if (intent === 'submit-flag') {
+	if (intent === 'submit-quiz') {
 		if (!can(user, 'accessChallenges')) {
-			return { error: 'Upgrade to Lite or Pro to submit flags.' }
+			return { error: 'Upgrade to Lite or Pro to submit challenges.' }
 		}
 
 		const challengeId = z.coerce.number().parse(form.get('challengeId'))
-		const flag = z.string().parse(form.get('flag'))
+		const answers = Object.fromEntries(
+			[...form.entries()]
+				.filter(([key]) => key.startsWith('answer-'))
+				.map(([key, value]) => [
+					z.coerce.number().parse(key.slice('answer-'.length)),
+					z.coerce.number().parse(value),
+				]),
+		)
 
-		return submitFlag({ challengeId, userId: user.id, flag })
+		return submitChallengeQuiz({ challengeId, userId: user.id, answers })
 	}
 
 	return { error: 'Unknown intent' }
 }
 
 export default function Challenges() {
-	const { canSubmit, challenges } = useLoaderData<typeof loader>()
+	const { canSubmit, challenges, quizQuestions } =
+		useLoaderData<typeof loader>()
 
 	return (
 		<Suspense fallback={<ChallengesSkeleton />}>
 			<ChallengesContent
 				canSubmit={canSubmit}
 				challengesPromise={challenges}
+				quizQuestionsPromise={quizQuestions}
 			/>
 		</Suspense>
 	)
@@ -129,21 +145,32 @@ export default function Challenges() {
 function ChallengesContent({
 	canSubmit,
 	challengesPromise,
+	quizQuestionsPromise,
 }: {
 	canSubmit: boolean
 	challengesPromise: Promise<ChallengeView[]>
+	quizQuestionsPromise: Promise<Record<number, ChallengeQuizQuestionView[]>>
 }) {
 	const challenges = use(challengesPromise)
+	const quizQuestions = use(quizQuestionsPromise)
 
-	return <ChallengesInner canSubmit={canSubmit} challenges={challenges} />
+	return (
+		<ChallengesInner
+			canSubmit={canSubmit}
+			challenges={challenges}
+			quizQuestions={quizQuestions}
+		/>
+	)
 }
 
 function ChallengesInner({
 	canSubmit,
 	challenges,
+	quizQuestions,
 }: {
 	canSubmit: boolean
 	challenges: ChallengeView[]
+	quizQuestions: Record<number, ChallengeQuizQuestionView[]>
 }) {
 	const [searchParams, setSearchParams] = useSearchParams()
 	const activeCategory = searchParams.get('category') ?? ''
@@ -398,8 +425,14 @@ function ChallengesInner({
 
 			{/* Challenge Popup */}
 			<ChallengePopup
+				key={selectedChallenge?.id ?? 'closed'}
 				canSubmit={canSubmit}
 				challenge={selectedChallenge}
+				questions={
+					selectedChallenge
+						? (quizQuestions[selectedChallenge.id] ?? [])
+						: []
+				}
 				onClose={() => setSelectedChallenge(null)}
 			/>
 		</>
@@ -485,16 +518,24 @@ function ChallengeCard({
 function ChallengePopup({
 	canSubmit,
 	challenge,
+	questions,
 	onClose,
 }: {
 	canSubmit: boolean
 	challenge: ChallengeView | null
+	questions: ChallengeQuizQuestionView[]
 	onClose: () => void
 }) {
 	const fetcher = useFetcher()
 	const isSubmitting = fetcher.state !== 'idle'
 	const result = fetcher.data as
-		| { correct: boolean; points?: number }
+		| {
+				correct: boolean
+				points?: number
+				score: number
+				total: number
+				flag?: string
+		  }
 		| { error: string }
 		| null
 	const isCorrect = result && 'correct' in result ? result.correct : null
@@ -615,18 +656,33 @@ function ChallengePopup({
 								<div className="rounded-lg border border-deep-green/30 bg-deep-green/10 px-4 py-3 text-sm text-deep-green flex items-center gap-2">
 									<CheckCircle2 className="w-4 h-4" />
 									<span>
-										Correct! +
+										Perfect score! +
 										{result && 'points' in result
 											? result.points
 											: challenge.points}{' '}
-										pts
+										pts. Your flag is{' '}
+										<code className="font-mono font-bold">
+											{result && 'flag' in result
+												? result.flag
+												: ''}
+										</code>
 									</span>
 								</div>
 							)}
 							{isCorrect === false && (
 								<div className="rounded-lg border border-error/30 bg-error/10 px-4 py-3 text-sm text-error flex items-center gap-2">
 									<XCircle className="w-4 h-4" />
-									<span>Incorrect flag. Try again.</span>
+									<span>
+										You scored{' '}
+										{result && 'score' in result
+											? result.score
+											: 0}
+										/
+										{result && 'total' in result
+											? result.total
+											: 10}
+										. Review your answers and try again.
+									</span>
 								</div>
 							)}
 							{result && 'error' in result && (
@@ -635,67 +691,94 @@ function ChallengePopup({
 									<span>{result.error}</span>
 								</div>
 							)}
-							{challenge.completed && (
+							{challenge.completed && isCorrect !== true && (
 								<div className="rounded-lg border border-deep-green/30 bg-deep-green/10 px-4 py-3 text-sm text-deep-green flex items-center gap-2">
 									<CheckCircle2 className="w-4 h-4" />
 									<span>
-										You have already solved this challenge.
+										You have solved this challenge before.
+										You can still attempt it again.
 									</span>
 								</div>
 							)}
 
-							{/* Flag Submission */}
-							{!challenge.completed && canSubmit && (
+							{/* Quiz Submission */}
+							{canSubmit && questions.length === 10 && (
 								<fetcher.Form
 									method="post"
-									className="space-y-3"
+									className="space-y-5"
 								>
 									<input
 										type="hidden"
 										name="intent"
-										value="submit-flag"
+										value="submit-quiz"
 									/>
 									<input
 										type="hidden"
 										name="challengeId"
 										value={challenge.id}
 									/>
-									<div>
-										<label className="block text-xs font-medium text-ink mb-1.5">
-											Flag
-										</label>
-										<div className="flex items-center gap-2">
-											<input
-												type="text"
-												name="flag"
-												placeholder="flag{...}"
-												required
-												disabled={isSubmitting}
-												className="flex-1 rounded-lg border border-hairline bg-canvas px-3 py-2.5 text-sm text-ink outline-none transition focus:border-deep-green/40 focus:ring-2 focus:ring-deep-green/10 disabled:opacity-50 font-mono"
-											/>
-											<button
-												type="submit"
-												disabled={isSubmitting}
-												className="inline-flex items-center gap-1.5 rounded-lg bg-deep-green px-4 py-2.5 text-sm font-medium text-on-dark hover:brightness-110 disabled:opacity-40"
+									<div className="space-y-5">
+										{questions.map((question, index) => (
+											<fieldset
+												key={question.id}
+												className="rounded-lg border border-hairline p-4"
 											>
-												<Send className="w-4 h-4" />
-												{isSubmitting
-													? '...'
-													: 'Submit'}
-											</button>
-										</div>
+												<legend className="px-1 text-sm font-semibold text-ink">
+													{index + 1}.{' '}
+													{question.questionText}
+												</legend>
+												<div className="mt-3 space-y-2">
+													{question.options.map(
+														(option) => (
+															<label
+																key={option.id}
+																className="flex cursor-pointer items-start gap-2 rounded-md p-2 text-sm text-body-muted hover:bg-soft-stone"
+															>
+																<input
+																	type="radio"
+																	name={`answer-${question.id}`}
+																	value={
+																		option.id
+																	}
+																	required
+																	disabled={
+																		isSubmitting
+																	}
+																	className="mt-0.5"
+																/>
+																<span>
+																	{
+																		option.optionText
+																	}
+																</span>
+															</label>
+														),
+													)}
+												</div>
+											</fieldset>
+										))}
+										<button
+											type="submit"
+											disabled={isSubmitting}
+											className="inline-flex items-center gap-1.5 rounded-lg bg-deep-green px-4 py-2.5 text-sm font-medium text-on-dark hover:brightness-110 disabled:opacity-40"
+										>
+											<Send className="w-4 h-4" />
+											{isSubmitting
+												? 'Checking...'
+												: 'Submit all 10 answers'}
+										</button>
 									</div>
 								</fetcher.Form>
 							)}
-							{!challenge.completed && !canSubmit && (
+							{!canSubmit && (
 								<div className="rounded-lg border border-coral/30 bg-coral/10 px-5 py-4 text-center">
 									<Sparkles className="w-6 h-6 text-coral mx-auto mb-2" />
 									<p className="text-sm font-bold text-ink mb-1">
-										Upgrade to Submit Flags
+										Upgrade to Attempt Challenges
 									</p>
 									<p className="text-xs text-body-muted mb-3">
-										Flag submission is available on Lite and
-										Pro plans.
+										Challenge quizzes are available on Lite
+										and Pro plans.
 									</p>
 									<Link
 										to="/payment"

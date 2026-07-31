@@ -134,12 +134,27 @@ export const learningPathDetailSchema = learningPathWithCountSchema.extend({
 
 export type LearningPathDetail = z.infer<typeof learningPathDetailSchema>
 
-export const challengeViewSchema = challengeSchema.extend({
+export const challengeViewSchema = challengeSchema.omit({ flag: true }).extend({
 	solveCount: z.coerce.number(),
 	completed: z.coerce.boolean(),
 	tags: z.array(z.string()),
 	createdAt: z.coerce.date(),
 })
+
+export const challengeQuizOptionViewSchema = z.object({
+	id: z.coerce.number(),
+	optionText: z.string(),
+})
+
+export const challengeQuizQuestionViewSchema = z.object({
+	id: z.coerce.number(),
+	questionText: z.string(),
+	options: z.array(challengeQuizOptionViewSchema),
+})
+
+export type ChallengeQuizQuestionView = z.infer<
+	typeof challengeQuizQuestionViewSchema
+>
 
 export type ChatMessage = typeof chatMessages.$inferSelect
 
