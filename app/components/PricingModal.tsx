@@ -39,7 +39,7 @@ export default function PricingModal({ isOpen, onClose }: PricingModalProps) {
 		},
 		{
 			name: 'Lite',
-			price: '1,000',
+			price: '20,000',
 			description: 'Enhanced learning experience',
 			features: [
 				'Unlimited learning path',
@@ -53,7 +53,7 @@ export default function PricingModal({ isOpen, onClose }: PricingModalProps) {
 		},
 		{
 			name: 'Pro',
-			price: '2,000',
+			price: '89,000',
 			description: 'Master your skills',
 			features: [
 				'Unlimited advanced labs',

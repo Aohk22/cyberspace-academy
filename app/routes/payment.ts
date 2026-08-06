@@ -8,8 +8,8 @@ import { createPaymentLink } from '~/.server/payment/provider'
 import { eq } from 'drizzle-orm'
 
 const PLAN_PRICES: Record<string, number> = {
-	Lite: 1000,
-	Pro: 2000,
+	Lite: 20_000,
+	Pro: 89_000,
 }
 
 export async function action({ request, context }: Route.ActionArgs) {
