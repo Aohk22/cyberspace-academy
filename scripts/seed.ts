@@ -20,12 +20,101 @@ import {
 	pathChallenges,
 	challengeQuizQuestions,
 	challengeQuizOptions,
+	orders,
 } from '../app/.server/database/schema'
 
 const CATEGORIES = [
 	{ id: 1, name: 'Security' },
 	{ id: 2, name: 'Cloud' },
 ]
+
+const SEEDED_PASSWORD =
+	'$2b$10$L0JZezH14E1wHCrJykgFJey03QU2P1ysVfpIRWIbv5gm3Iar7/EL.'
+
+const PAID_USER_NAMES = [
+	'Minh Nguyen',
+	'Lan Tran',
+	'Huy Pham',
+	'Thu Le',
+	'Nam Hoang',
+	'Linh Vo',
+	'Quang Dang',
+	'Mai Bui',
+	'Khoa Do',
+	'An Nguyen',
+	'Bao Tran',
+	'Chi Pham',
+	'Duc Le',
+	'Giang Hoang',
+	'Hai Vo',
+	'Hanh Dang',
+	'Long Bui',
+	'Nga Do',
+	'Phuc Nguyen',
+	'Quyen Tran',
+	'Son Pham',
+	'Tram Le',
+] as const
+
+const FREE_USER_NAMES = [
+	'Tuan Hoang',
+	'Vy Vo',
+	'Anh Dang',
+	'Binh Bui',
+	'Cuong Do',
+	'Diem Nguyen',
+	'Ha Tran',
+	'Khanh Pham',
+	'Lam Le',
+	'My Hoang',
+	'Nhan Vo',
+	'Phuong Dang',
+	'Thao Bui',
+	'Thien Do',
+	'Trinh Nguyen',
+	'Van Tran',
+	'Yen Pham',
+	'Hoai Le',
+	'Kim Hoang',
+	'Loc Vo',
+	'Manh Dang',
+	'Nhi Bui',
+	'Phong Do',
+	'Tien Nguyen',
+	'Uyen Tran',
+	'Viet Pham',
+	'Xuan Le',
+] as const
+
+const PAID_USERS = PAID_USER_NAMES.map((name, index) => {
+	const role = index < 9 ? ('pro' as const) : ('lite' as const)
+	const paymentDate = new Date()
+	paymentDate.setUTCDate(paymentDate.getUTCDate() - ((index * 5) % 28))
+	paymentDate.setUTCHours(2 + (index % 10), 15, 0, 0)
+
+	const subscriptionEndsAt = new Date(paymentDate)
+	subscriptionEndsAt.setUTCDate(subscriptionEndsAt.getUTCDate() + 30)
+
+	return {
+		id: index + 5,
+		name,
+		email: `${role}.${String(index + 1).padStart(2, '0')}@example.com`,
+		password: SEEDED_PASSWORD,
+		role,
+		subscriptionEndsAt,
+		createdAt: new Date(paymentDate.getTime() - 14 * 24 * 60 * 60 * 1000),
+		paymentDate,
+	}
+})
+
+const FREE_USERS = FREE_USER_NAMES.map((name, index) => ({
+	id: index + 27,
+	name,
+	email: `learner.${String(index + 4).padStart(2, '0')}@example.com`,
+	password: SEEDED_PASSWORD,
+	role: 'learner' as const,
+	createdAt: new Date(Date.UTC(2026, index % 7, 2 + (index % 25), 8, 0)),
+}))
 
 const USERS = [
 	{
@@ -62,7 +151,21 @@ const USERS = [
 		role: 'staff' as const,
 		createdAt: new Date('2025-06-20T11:00:00Z'),
 	},
+	...PAID_USERS.map(({ paymentDate: _, ...user }) => user),
+	...FREE_USERS,
 ]
+
+const SUBSCRIPTION_ORDERS = PAID_USERS.map((user, index) => ({
+	orderCode: 700_000_001 + index,
+	userId: user.id,
+	plan: user.role === 'pro' ? 'Pro' : 'Lite',
+	amount: user.role === 'pro' ? 89_000 : 20_000,
+	status: 'PAID',
+	paymentLinkId: `seed-payment-${String(index + 1).padStart(2, '0')}`,
+	expiresAt: user.subscriptionEndsAt,
+	createdAt: user.paymentDate,
+	updatedAt: user.paymentDate,
+}))
 
 const COURSES = [
 	{
@@ -1659,6 +1762,17 @@ async function seed() {
 		USERS.map((u, i) => [u.id, insertedUsers[i].id]),
 	)
 
+	await db.insert(orders).values(
+		SUBSCRIPTION_ORDERS.map((order) => ({
+			...order,
+			userId: userIdMap[order.userId],
+		})),
+	)
+
+	console.log(
+		`✅ Inserted ${SUBSCRIPTION_ORDERS.length} paid subscription orders from the last 30 days`,
+	)
+
 	const insertedCourses = await db
 		.insert(courses)
 		.values(
@@ -1844,7 +1958,8 @@ async function seed() {
 			orderIndex: 0,
 			options: [
 				{
-					optionText: 'Server authentication and integrity verification',
+					optionText:
+						'Server authentication and integrity verification',
 					isCorrect: true,
 				},
 				{
@@ -1953,8 +2068,7 @@ async function seed() {
 		{
 			lessonIndex: 25, // "SQL Injection Explained"
 			type: 'multiple_choice' as const,
-			questionText:
-				'What is the primary defense against SQL injection?',
+			questionText: 'What is the primary defense against SQL injection?',
 			correctAnswer: null,
 			orderIndex: 0,
 			options: [
@@ -2063,8 +2177,7 @@ async function seed() {
 		{
 			lessonIndex: 23, // "Server-Side Request Forgery (SSRF)"
 			type: 'multiple_choice' as const,
-			questionText:
-				'What does SSRF stand for?',
+			questionText: 'What does SSRF stand for?',
 			correctAnswer: null,
 			orderIndex: 0,
 			options: [
@@ -2095,7 +2208,8 @@ async function seed() {
 			orderIndex: 0,
 			options: [
 				{
-					optionText: 'Disable external entity processing in the XML parser',
+					optionText:
+						'Disable external entity processing in the XML parser',
 					isCorrect: true,
 				},
 				{
@@ -2116,13 +2230,13 @@ async function seed() {
 		{
 			lessonIndex: 29, // "Authentication Done Safely"
 			type: 'multiple_choice' as const,
-			questionText:
-				'What should be used to store passwords securely?',
+			questionText: 'What should be used to store passwords securely?',
 			correctAnswer: null,
 			orderIndex: 0,
 			options: [
 				{
-					optionText: 'A dedicated password-hashing function with a salt',
+					optionText:
+						'A dedicated password-hashing function with a salt',
 					isCorrect: true,
 				},
 				{
@@ -2142,8 +2256,7 @@ async function seed() {
 		{
 			lessonIndex: 30, // "Secure Session Management"
 			type: 'multiple_choice' as const,
-			questionText:
-				'When should a session identifier be regenerated?',
+			questionText: 'When should a session identifier be regenerated?',
 			correctAnswer: null,
 			orderIndex: 0,
 			options: [
@@ -2177,8 +2290,7 @@ async function seed() {
 		{
 			lessonIndex: 32, // "OWASP Top 10 in Practice"
 			type: 'multiple_choice' as const,
-			questionText:
-				'What is the main purpose of the OWASP Top 10?',
+			questionText: 'What is the main purpose of the OWASP Top 10?',
 			correctAnswer: null,
 			orderIndex: 0,
 			options: [
@@ -2204,8 +2316,7 @@ async function seed() {
 		{
 			lessonIndex: 33, // "What Encryption Provides"
 			type: 'multiple_choice' as const,
-			questionText:
-				'What is the primary security goal of encryption?',
+			questionText: 'What is the primary security goal of encryption?',
 			correctAnswer: null,
 			orderIndex: 0,
 			options: [
@@ -2394,8 +2505,7 @@ async function seed() {
 		{
 			lessonIndex: 42, // "TLS for Web Applications"
 			type: 'multiple_choice' as const,
-			questionText:
-				'What should never be disabled in a TLS client?',
+			questionText: 'What should never be disabled in a TLS client?',
 			correctAnswer: null,
 			orderIndex: 0,
 			options: [
@@ -2461,7 +2571,8 @@ async function seed() {
 			orderIndex: 0,
 			options: [
 				{
-					optionText: 'It can break the encryption and forge messages',
+					optionText:
+						'It can break the encryption and forge messages',
 					isCorrect: true,
 				},
 				{
@@ -2482,13 +2593,13 @@ async function seed() {
 		{
 			lessonIndex: 46, // "What Is Digital Forensics?"
 			type: 'multiple_choice' as const,
-			questionText:
-				'What is the primary goal of digital forensics?',
+			questionText: 'What is the primary goal of digital forensics?',
 			correctAnswer: null,
 			orderIndex: 0,
 			options: [
 				{
-					optionText: 'Preserve, examine, and report evidence using repeatable methods',
+					optionText:
+						'Preserve, examine, and report evidence using repeatable methods',
 					isCorrect: true,
 				},
 				{
@@ -2549,7 +2660,8 @@ async function seed() {
 			orderIndex: 0,
 			options: [
 				{
-					optionText: 'That it has not been substituted or altered without documentation',
+					optionText:
+						'That it has not been substituted or altered without documentation',
 					isCorrect: true,
 				},
 				{
