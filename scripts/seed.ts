@@ -31,6 +31,16 @@ const CATEGORIES = [
 const SEEDED_PASSWORD =
 	'$2b$10$L0JZezH14E1wHCrJykgFJey03QU2P1ysVfpIRWIbv5gm3Iar7/EL.'
 
+function fakeEmail(name: string, index: number) {
+	const compactName = name.toLowerCase().replaceAll(' ', '')
+	const dottedName = name.toLowerCase().replaceAll(' ', '.')
+	const suffixes = ['205', 'new', '247', 'online', '88', 'academy', '360']
+	const suffix = suffixes[index % suffixes.length]
+	const localPart = index % 2 === 0 ? compactName : dottedName
+
+	return `${localPart}${suffix}@gmail.com`
+}
+
 const PAID_USER_NAMES = [
 	'Minh Nguyen',
 	'Lan Tran',
@@ -98,7 +108,7 @@ const PAID_USERS = PAID_USER_NAMES.map((name, index) => {
 	return {
 		id: index + 5,
 		name,
-		email: `${role}.${String(index + 1).padStart(2, '0')}@example.com`,
+		email: fakeEmail(name, index),
 		password: SEEDED_PASSWORD,
 		role,
 		subscriptionEndsAt,
@@ -110,7 +120,7 @@ const PAID_USERS = PAID_USER_NAMES.map((name, index) => {
 const FREE_USERS = FREE_USER_NAMES.map((name, index) => ({
 	id: index + 27,
 	name,
-	email: `learner.${String(index + 4).padStart(2, '0')}@example.com`,
+	email: fakeEmail(name, index),
 	password: SEEDED_PASSWORD,
 	role: 'learner' as const,
 	createdAt: new Date(Date.UTC(2026, index % 7, 2 + (index % 25), 8, 0)),
@@ -120,7 +130,7 @@ const USERS = [
 	{
 		id: 1,
 		name: 'Alice Johnson',
-		email: 'alice@example.com',
+		email: 'alice.johnson84@gmail.com',
 		password:
 			'$2b$10$L0JZezH14E1wHCrJykgFJey03QU2P1ysVfpIRWIbv5gm3Iar7/EL.',
 		role: 'learner' as const,
@@ -129,7 +139,7 @@ const USERS = [
 	{
 		id: 2,
 		name: 'Bob Smith',
-		email: 'bob@example.com',
+		email: 'bobsmith.dev@gmail.com',
 		password: 'hashed_password_2',
 		role: 'learner' as const,
 		createdAt: new Date('2026-01-25T14:15:00Z'),
@@ -137,7 +147,7 @@ const USERS = [
 	{
 		id: 3,
 		name: 'Carol White',
-		email: 'carol@example.com',
+		email: 'carol.white92@gmail.com',
 		password: 'hashed_password_3',
 		role: 'learner' as const,
 		createdAt: new Date('2026-03-03T09:45:00Z'),
@@ -145,7 +155,7 @@ const USERS = [
 	{
 		id: 4,
 		name: 'Staff Admin',
-		email: 'staff@example.com',
+		email: 'cyberspace.admin@gmail.com',
 		password:
 			'$2b$10$L0JZezH14E1wHCrJykgFJey03QU2P1ysVfpIRWIbv5gm3Iar7/EL.',
 		role: 'staff' as const,
