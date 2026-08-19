@@ -97,7 +97,7 @@ export async function handleChatRequest(
 				Authorization: `Bearer ${apiKey}`,
 			},
 			body: JSON.stringify({
-				model: 'google/gemini-2.0-flash-lite-001',
+				model: 'nvidia/nemotron-3-super-120b-a12b:free',
 				messages: [
 					{
 						role: 'system',

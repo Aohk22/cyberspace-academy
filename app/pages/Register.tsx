@@ -89,7 +89,6 @@ export default function Register({ actionData }: Route.ComponentProps) {
 							Create Account
 						</h2>
 						<p className="text-ink text-sm mt-1">
-							Start your 14-day free trial today.
 						</p>
 					</div>
 
@@ -182,10 +181,9 @@ export default function Register({ actionData }: Route.ComponentProps) {
 								w-full py-4 bg-deep-green text-on-dark rounded-2xl font-bold 
 								hover:brightness-110 transition-all shadow-lg shadow-deep-green/20 
 								active:scale-[0.98] flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed
-								${
-									error
-										? 'bg-error hover:bg-error shadow-error/30'
-										: 'bg-deep-green hover:brightness-110 shadow-deep-green/30'
+								${error
+									? 'bg-error hover:bg-error shadow-error/30'
+									: 'bg-deep-green hover:brightness-110 shadow-deep-green/30'
 								}
 							`}
 						>
