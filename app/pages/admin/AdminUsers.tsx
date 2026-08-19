@@ -43,9 +43,11 @@ const userRowSchema = z.object({
 	name: z.string(),
 	email: z.string(),
 	role: z.string(),
-	createdAt: z.union([z.string(), z.date()]).transform((v) =>
-		v instanceof Date ? v : new Date(v.replace(' ', 'T') + 'Z'),
-	),
+	createdAt: z
+		.union([z.string(), z.date()])
+		.transform((v) =>
+			v instanceof Date ? v : new Date(v.replace(' ', 'T') + 'Z'),
+		),
 })
 
 const createUserSchema = z.object({
@@ -112,14 +114,24 @@ export async function action({ request, context }: Route.ActionArgs) {
 	if (intent === 'delete-user') {
 		const userId = Number(form.get('userId'))
 		await Promise.all([
-			db.execute(sql`DELETE FROM users_to_courses WHERE user_id = ${userId}`),
-			db.execute(sql`DELETE FROM users_to_lessons WHERE user_id = ${userId}`),
-			db.execute(sql`DELETE FROM challenge_submissions WHERE user_id = ${userId}`),
+			db.execute(
+				sql`DELETE FROM users_to_courses WHERE user_id = ${userId}`,
+			),
+			db.execute(
+				sql`DELETE FROM users_to_lessons WHERE user_id = ${userId}`,
+			),
+			db.execute(
+				sql`DELETE FROM challenge_submissions WHERE user_id = ${userId}`,
+			),
 			db.execute(sql`DELETE FROM user_paths WHERE user_id = ${userId}`),
-			db.execute(sql`DELETE FROM user_challenges WHERE user_id = ${userId}`),
+			db.execute(
+				sql`DELETE FROM user_challenges WHERE user_id = ${userId}`,
+			),
 			db.execute(sql`DELETE FROM orders WHERE user_id = ${userId}`),
 			db.execute(sql`DELETE FROM user_badges WHERE user_id = ${userId}`),
-			db.execute(sql`DELETE FROM chat_messages WHERE user_id = ${userId}`),
+			db.execute(
+				sql`DELETE FROM chat_messages WHERE user_id = ${userId}`,
+			),
 			db.execute(sql`DELETE FROM reviews WHERE user_id = ${userId}`),
 			db.execute(sql`DELETE FROM users WHERE id = ${userId}`),
 		])
@@ -218,7 +230,12 @@ export default function AdminUsers() {
 		}
 	}, [formData])
 
-	function startEdit(u: { id: number; name: string; email: string; role: string }) {
+	function startEdit(u: {
+		id: number
+		name: string
+		email: string
+		role: string
+	}) {
 		setEditUser(u)
 	}
 
@@ -338,9 +355,13 @@ export default function AdminUsers() {
 							id="password"
 							name="password"
 							type="password"
-							{...(isEditMode ? {} : { required: true, minLength: 8 })}
+							{...(isEditMode
+								? {}
+								: { required: true, minLength: 8 })}
 							placeholder={
-								isEditMode ? 'Leave blank to keep current' : '••••••••'
+								isEditMode
+									? 'Leave blank to keep current'
+									: '••••••••'
 							}
 							className="w-full rounded-lg border border-hairline bg-soft-stone py-1.5 pl-9 pr-3 text-xs text-ink placeholder-muted outline-none transition-colors focus:border-deep-green focus:ring-2 focus:ring-deep-green/20"
 						/>
@@ -387,7 +408,11 @@ export default function AdminUsers() {
 						) : (
 							<Plus className="h-3.5 w-3.5" />
 						)}
-						{isSaving ? 'Saving...' : isEditMode ? 'Apply' : 'Create User'}
+						{isSaving
+							? 'Saving...'
+							: isEditMode
+								? 'Apply'
+								: 'Create User'}
 					</button>
 					{isEditMode && (
 						<button
@@ -423,7 +448,9 @@ export default function AdminUsers() {
 										{u.name}
 									</Link>
 								</td>
-								<td className="px-3 py-2 text-ink">{u.email}</td>
+								<td className="px-3 py-2 text-ink">
+									{u.email}
+								</td>
 								<td className="px-3 py-2">
 									<span
 										className={`inline-block rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${

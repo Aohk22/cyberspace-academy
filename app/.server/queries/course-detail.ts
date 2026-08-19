@@ -157,20 +157,21 @@ export async function getCourseDetailData(
 
 	const course = z.parse(courseDetailsGroupedSchema, flatten)
 
-	const [reviewStats, studentCountResult, topReviewsResult] = await Promise.all([
-		db.execute(sql`
+	const [reviewStats, studentCountResult, topReviewsResult] =
+		await Promise.all([
+			db.execute(sql`
 			SELECT
 				ROUND(AVG(r.rating)::numeric, 1) AS "averageRating",
 				COUNT(*)::int AS "reviewCount"
 			FROM reviews r
 			WHERE r.course_id = ${courseId}
 		`),
-		db.execute(sql`
+			db.execute(sql`
 			SELECT COUNT(*)::int AS "count"
 			FROM users_to_courses
 			WHERE course_id = ${courseId}
 		`),
-		db.execute(sql`
+			db.execute(sql`
 			SELECT
 				r.id,
 				r.user_id AS "userId",
@@ -184,7 +185,7 @@ export async function getCourseDetailData(
 			ORDER BY r.rating DESC, r.id DESC
 			LIMIT 3
 		`),
-	])
+		])
 
 	const averageRating = (
 		reviewStats.rows[0] as { averageRating: string | null }

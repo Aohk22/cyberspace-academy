@@ -1,10 +1,5 @@
 import { sql } from 'drizzle-orm'
-import {
-	BookMarked,
-	CheckCircle2,
-	GraduationCap,
-	Users,
-} from 'lucide-react'
+import { BookMarked, CheckCircle2, GraduationCap, Users } from 'lucide-react'
 import {
 	Area,
 	AreaChart,
@@ -51,7 +46,11 @@ const topCoursesSchema = z.array(
 )
 
 const billingSchema = z.array(
-	z.object({ day: z.string(), revenue: z.coerce.number(), orders: z.coerce.number() }),
+	z.object({
+		day: z.string(),
+		revenue: z.coerce.number(),
+		orders: z.coerce.number(),
+	}),
 )
 
 function compactNumber(value: number) {
@@ -103,15 +102,25 @@ function UsersJoinChart({
 				</div>
 			</div>
 			<ResponsiveContainer width="100%" height={180}>
-				<AreaChart data={filtered} margin={{ top: 4, right: 8, left: -16, bottom: 0 }}>
-					<CartesianGrid strokeDasharray="3 3" className="stroke-hairline" vertical={false} />
+				<AreaChart
+					data={filtered}
+					margin={{ top: 4, right: 8, left: -16, bottom: 0 }}
+				>
+					<CartesianGrid
+						strokeDasharray="3 3"
+						className="stroke-hairline"
+						vertical={false}
+					/>
 					<XAxis
 						dataKey="day"
 						tick={{ fontSize: 10, className: 'fill-muted' }}
 						tickLine={false}
 						axisLine={false}
 						tickFormatter={(d: string) =>
-							new Date(d).toLocaleDateString('en', { month: 'short', day: 'numeric' })
+							new Date(d).toLocaleDateString('en', {
+								month: 'short',
+								day: 'numeric',
+							})
 						}
 						interval="preserveStartEnd"
 					/>
@@ -131,7 +140,12 @@ function UsersJoinChart({
 						}}
 						labelFormatter={(label) =>
 							typeof label === 'string'
-								? new Date(label).toLocaleDateString('en', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
+								? new Date(label).toLocaleDateString('en', {
+										weekday: 'short',
+										month: 'short',
+										day: 'numeric',
+										year: 'numeric',
+									})
 								: label
 						}
 					/>
@@ -143,7 +157,11 @@ function UsersJoinChart({
 						fillOpacity={0.1}
 						strokeWidth={2}
 						dot={false}
-						activeDot={{ r: 4, className: 'fill-deep-green stroke-surface stroke-2' }}
+						activeDot={{
+							r: 4,
+							className:
+								'fill-deep-green stroke-surface stroke-2',
+						}}
 					/>
 				</AreaChart>
 			</ResponsiveContainer>
@@ -169,14 +187,27 @@ function TopCoursesChart({
 			<p className="mb-3 text-xs font-medium text-body-muted">
 				Highest rated courses
 			</p>
-			<ResponsiveContainer width="100%" height={Math.max(120, data.length * 32)}>
+			<ResponsiveContainer
+				width="100%"
+				height={Math.max(120, data.length * 32)}
+			>
 				<BarChart
 					data={data}
 					layout="vertical"
 					margin={{ top: 0, right: 32, left: 0, bottom: 0 }}
 				>
-					<CartesianGrid strokeDasharray="3 3" className="stroke-hairline" horizontal={false} />
-					<XAxis type="number" domain={[0, 5]} tick={{ fontSize: 10, className: 'fill-muted' }} tickLine={false} axisLine={false} />
+					<CartesianGrid
+						strokeDasharray="3 3"
+						className="stroke-hairline"
+						horizontal={false}
+					/>
+					<XAxis
+						type="number"
+						domain={[0, 5]}
+						tick={{ fontSize: 10, className: 'fill-muted' }}
+						tickLine={false}
+						axisLine={false}
+					/>
 					<YAxis
 						type="category"
 						dataKey="title"
@@ -184,7 +215,9 @@ function TopCoursesChart({
 						tickLine={false}
 						axisLine={false}
 						width={140}
-						tickFormatter={(t: string) => t.length > 22 ? t.slice(0, 20) + '…' : t}
+						tickFormatter={(t: string) =>
+							t.length > 22 ? t.slice(0, 20) + '…' : t
+						}
 					/>
 					<Tooltip
 						contentStyle={{
@@ -197,7 +230,10 @@ function TopCoursesChart({
 						formatter={(value, _name, entry) => {
 							const p = entry?.payload as { reviewCount?: number }
 							const n = p?.reviewCount ?? 0
-							return [`${value} / 5 (${n} review${n === 1 ? '' : 's'})`, 'Rating']
+							return [
+								`${value} / 5 (${n} review${n === 1 ? '' : 's'})`,
+								'Rating',
+							]
 						}}
 					/>
 					<Bar
@@ -235,9 +271,15 @@ function BillingChart({
 		<div className="rounded-lg border border-hairline bg-surface p-4">
 			<div className="mb-3 flex items-center justify-between">
 				<div>
-					<p className="text-xs font-medium text-body-muted">Revenue</p>
-					<p className="text-lg font-bold text-ink">{formatVND(totalRevenue)} VND</p>
-					<p className="text-[11px] text-muted">{totalOrders} order{totalOrders === 1 ? '' : 's'}</p>
+					<p className="text-xs font-medium text-body-muted">
+						Revenue
+					</p>
+					<p className="text-lg font-bold text-ink">
+						{formatVND(totalRevenue)} VND
+					</p>
+					<p className="text-[11px] text-muted">
+						{totalOrders} order{totalOrders === 1 ? '' : 's'}
+					</p>
 				</div>
 				<div className="flex gap-1">
 					{RANGES.map((r) => (
@@ -257,15 +299,25 @@ function BillingChart({
 				</div>
 			</div>
 			<ResponsiveContainer width="100%" height={180}>
-				<AreaChart data={filtered} margin={{ top: 4, right: 8, left: -16, bottom: 0 }}>
-					<CartesianGrid strokeDasharray="3 3" className="stroke-hairline" vertical={false} />
+				<AreaChart
+					data={filtered}
+					margin={{ top: 4, right: 8, left: -16, bottom: 0 }}
+				>
+					<CartesianGrid
+						strokeDasharray="3 3"
+						className="stroke-hairline"
+						vertical={false}
+					/>
 					<XAxis
 						dataKey="day"
 						tick={{ fontSize: 10, className: 'fill-muted' }}
 						tickLine={false}
 						axisLine={false}
 						tickFormatter={(d: string) =>
-							new Date(d).toLocaleDateString('en', { month: 'short', day: 'numeric' })
+							new Date(d).toLocaleDateString('en', {
+								month: 'short',
+								day: 'numeric',
+							})
 						}
 						interval="preserveStartEnd"
 					/>
@@ -285,7 +337,12 @@ function BillingChart({
 						}}
 						labelFormatter={(label) =>
 							typeof label === 'string'
-								? new Date(label).toLocaleDateString('en', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
+								? new Date(label).toLocaleDateString('en', {
+										weekday: 'short',
+										month: 'short',
+										day: 'numeric',
+										year: 'numeric',
+									})
 								: label
 						}
 					/>
@@ -297,7 +354,10 @@ function BillingChart({
 						fillOpacity={0.1}
 						strokeWidth={2}
 						dot={false}
-						activeDot={{ r: 4, className: 'fill-purple stroke-surface stroke-2' }}
+						activeDot={{
+							r: 4,
+							className: 'fill-purple stroke-surface stroke-2',
+						}}
 					/>
 				</AreaChart>
 			</ResponsiveContainer>
@@ -347,20 +407,21 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 	const url = new URL(request.url)
 	const created = url.searchParams.get('created')
 
-	const [metricsResult, joinsResult, topCoursesResult, billingResult] = await Promise.all([
-		db.execute(sql`
+	const [metricsResult, joinsResult, topCoursesResult, billingResult] =
+		await Promise.all([
+			db.execute(sql`
 			SELECT
 				(SELECT COUNT(*) FROM users)::int AS "totalUsers",
 				(SELECT COUNT(*) FROM courses)::int AS "totalCourses",
 				(SELECT COUNT(*) FROM users_to_courses)::int AS "totalEnrollments"
 		`),
-		db.execute(sql`
+			db.execute(sql`
 			SELECT created_at::date AS day, COUNT(*)::int AS count
 			FROM users
 			GROUP BY day
 			ORDER BY day
 		`),
-		db.execute(sql`
+			db.execute(sql`
 			SELECT
 				c.title,
 				COALESCE(ROUND(AVG(r.rating)::numeric, 1), 0) AS "averageRating",
@@ -371,7 +432,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 			ORDER BY "averageRating" DESC, "reviewCount" DESC
 			LIMIT 10
 		`),
-		db.execute(sql`
+			db.execute(sql`
 			SELECT created_at::date AS day,
 				COALESCE(SUM(amount)::int, 0) AS revenue,
 				COUNT(*)::int AS orders
@@ -380,26 +441,39 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 			GROUP BY day
 			ORDER BY day
 		`),
-	])
+		])
 
 	const raw = dailyJoinsSchema.parse(joinsResult.rows)
 	const joinMap = new Map(raw.map((r) => [r.day, r.count]))
 	const firstJoin = raw.length > 0 ? new Date(raw[0].day) : new Date()
 	const today = new Date()
 	const dailyJoins: { day: string; count: number }[] = []
-	for (const d = new Date(firstJoin); d <= today; d.setDate(d.getDate() + 1)) {
+	for (
+		const d = new Date(firstJoin);
+		d <= today;
+		d.setDate(d.getDate() + 1)
+	) {
 		const key = d.toISOString().slice(0, 10)
 		dailyJoins.push({ day: key, count: joinMap.get(key) ?? 0 })
 	}
 
 	const billingRaw = billingSchema.parse(billingResult.rows)
 	const billingMap = new Map(billingRaw.map((r) => [r.day, r]))
-	const firstBill = billingRaw.length > 0 ? new Date(billingRaw[0].day) : new Date()
+	const firstBill =
+		billingRaw.length > 0 ? new Date(billingRaw[0].day) : new Date()
 	const dailyBilling: { day: string; revenue: number; orders: number }[] = []
-	for (const d = new Date(firstBill); d <= today; d.setDate(d.getDate() + 1)) {
+	for (
+		const d = new Date(firstBill);
+		d <= today;
+		d.setDate(d.getDate() + 1)
+	) {
 		const key = d.toISOString().slice(0, 10)
 		const row = billingMap.get(key)
-		dailyBilling.push({ day: key, revenue: row?.revenue ?? 0, orders: row?.orders ?? 0 })
+		dailyBilling.push({
+			day: key,
+			revenue: row?.revenue ?? 0,
+			orders: row?.orders ?? 0,
+		})
 	}
 
 	return {
@@ -412,13 +486,8 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 }
 
 export default function AdminDashboard() {
-	const {
-		metrics,
-		dailyJoins,
-		dailyBilling,
-		topCourses,
-		created,
-	} = useLoaderData<typeof loader>()
+	const { metrics, dailyJoins, dailyBilling, topCourses, created } =
+		useLoaderData<typeof loader>()
 	const [range, setRange] = useState(30)
 	const [billingRange, setBillingRange] = useState(30)
 
@@ -455,8 +524,16 @@ export default function AdminDashboard() {
 				/>
 			</section>
 
-			<UsersJoinChart data={dailyJoins} range={range} onRangeChange={setRange} />
-			<BillingChart data={dailyBilling} range={billingRange} onRangeChange={setBillingRange} />
+			<UsersJoinChart
+				data={dailyJoins}
+				range={range}
+				onRangeChange={setRange}
+			/>
+			<BillingChart
+				data={dailyBilling}
+				range={billingRange}
+				onRangeChange={setBillingRange}
+			/>
 			<TopCoursesChart data={topCourses} />
 		</div>
 	)

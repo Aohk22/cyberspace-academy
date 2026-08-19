@@ -212,7 +212,13 @@ export default function MainLayout() {
 					{user && can(user, 'admin') && (
 						<div className="mt-auto">
 							<hr className="my-3 border-t border-black" />
-							<NavItem nav={{ label: 'Course Builder', href: '/course-builder', icon: SquarePen }} />
+							<NavItem
+								nav={{
+									label: 'Course Builder',
+									href: '/course-builder',
+									icon: SquarePen,
+								}}
+							/>
 						</div>
 					)}
 				</nav>

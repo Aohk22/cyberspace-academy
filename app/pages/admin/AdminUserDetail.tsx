@@ -1,5 +1,13 @@
 import { sql } from 'drizzle-orm'
-import { ArrowLeft, BookOpen, CheckCircle2, GraduationCap, Mail, Shield, User } from 'lucide-react'
+import {
+	ArrowLeft,
+	BookOpen,
+	CheckCircle2,
+	GraduationCap,
+	Mail,
+	Shield,
+	User,
+} from 'lucide-react'
 import { Link, redirect, useLoaderData } from 'react-router'
 import { z } from 'zod'
 import { db } from '~/.server/database/connection'
@@ -79,7 +87,9 @@ export async function loader({ params, context }: Route.LoaderArgs) {
 	const enrollmentsCountResult = await db.execute(sql`
 		SELECT COUNT(*)::int AS count FROM users_to_courses WHERE user_id = ${userId}
 	`)
-	const enrollmentsCount = (enrollmentsCountResult.rows[0] as { count: number }).count
+	const enrollmentsCount = (
+		enrollmentsCountResult.rows[0] as { count: number }
+	).count
 
 	return { targetUser, enrollments, enrollmentsCount }
 }
@@ -89,7 +99,8 @@ function formatPercent(value: number) {
 }
 
 export default function AdminUserDetail() {
-	const { targetUser, enrollments, enrollmentsCount } = useLoaderData<typeof loader>()
+	const { targetUser, enrollments, enrollmentsCount } =
+		useLoaderData<typeof loader>()
 
 	return (
 		<div className="space-y-6">
@@ -139,7 +150,8 @@ export default function AdminUserDetail() {
 					</h3>
 					<span className="flex items-center gap-1.5 text-xs text-muted">
 						<BookOpen className="h-3.5 w-3.5" />
-						{enrollmentsCount} course{enrollmentsCount !== 1 ? 's' : ''} enrolled
+						{enrollmentsCount} course
+						{enrollmentsCount !== 1 ? 's' : ''} enrolled
 					</span>
 				</div>
 
@@ -154,7 +166,9 @@ export default function AdminUserDetail() {
 									<span className="flex items-center gap-1.5 shrink-0">
 										<CheckCircle2 className="h-3 w-3 text-deep-green" />
 										<span className="font-bold text-ink">
-											{formatPercent(course.completionRate)}
+											{formatPercent(
+												course.completionRate,
+											)}
 										</span>
 									</span>
 								</div>
@@ -167,7 +181,8 @@ export default function AdminUserDetail() {
 									/>
 								</div>
 								<p className="mt-0.5 text-[10px] text-muted">
-									{course.completedLessons}/{course.totalLessons} lessons complete
+									{course.completedLessons}/
+									{course.totalLessons} lessons complete
 								</p>
 							</div>
 						))}
@@ -175,7 +190,9 @@ export default function AdminUserDetail() {
 				) : (
 					<div className="flex flex-col items-center gap-2 py-8 text-muted">
 						<GraduationCap className="h-8 w-8" />
-						<p className="text-xs">This user is not enrolled in any courses.</p>
+						<p className="text-xs">
+							This user is not enrolled in any courses.
+						</p>
 					</div>
 				)}
 			</div>

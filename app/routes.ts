@@ -58,10 +58,7 @@ export default [
 					),
 
 					route('users', './pages/admin/AdminUsers.tsx'),
-					route(
-						'users/:userId',
-						'./pages/admin/AdminUserDetail.tsx',
-					),
+					route('users/:userId', './pages/admin/AdminUserDetail.tsx'),
 
 					route('categories', './pages/admin/AdminCategories.tsx'),
 					route('admin/payments', './pages/admin/AdminPayments.tsx'),

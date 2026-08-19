@@ -1,12 +1,5 @@
 import { sql } from 'drizzle-orm'
-import {
-	CheckCircle2,
-	Loader2,
-	Pencil,
-	Plus,
-	Trash2,
-	X,
-} from 'lucide-react'
+import { CheckCircle2, Loader2, Pencil, Plus, Trash2, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import {
 	data,
@@ -145,7 +138,12 @@ export default function AdminPaths() {
 		}
 	}, [formData])
 
-	function startEdit(p: { id: number; title: string; description: string | null; thumbnail: string | null }) {
+	function startEdit(p: {
+		id: number
+		title: string
+		description: string | null
+		thumbnail: string | null
+	}) {
 		setEditPath(p)
 	}
 
@@ -231,7 +229,11 @@ export default function AdminPaths() {
 						) : (
 							<Plus className="h-3.5 w-3.5" />
 						)}
-						{isSaving ? 'Saving...' : isEditMode ? 'Apply' : 'Create Path'}
+						{isSaving
+							? 'Saving...'
+							: isEditMode
+								? 'Apply'
+								: 'Create Path'}
 					</button>
 					{isEditMode && (
 						<button

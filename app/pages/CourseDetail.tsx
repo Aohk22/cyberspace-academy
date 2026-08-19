@@ -458,9 +458,7 @@ function CourseDetailInner({
 			{/* Top Reviews */}
 			{topReviews.length > 0 && (
 				<div className="space-y-4">
-					<h2 className="text-2xl font-bold text-ink">
-						Top Reviews
-					</h2>
+					<h2 className="text-2xl font-bold text-ink">Top Reviews</h2>
 					<div className="grid gap-4">
 						{topReviews.map((review) => (
 							<div
