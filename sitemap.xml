@@ -2,34 +2,38 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
          <loc>https://aohk22.github.com/cyberspace-academy/</loc>
-         <lastmod>2026-07-01</lastmod>
+         <lastmod>2026-08-19</lastmod>
     </url>
     <url>
          <loc>https://aohk22.github.com/cyberspace-academy/explanation/</loc>
-         <lastmod>2026-07-01</lastmod>
+         <lastmod>2026-08-19</lastmod>
     </url>
     <url>
          <loc>https://aohk22.github.com/cyberspace-academy/feature-tracking/admin-dashboard/</loc>
-         <lastmod>2026-07-01</lastmod>
+         <lastmod>2026-08-19</lastmod>
     </url>
     <url>
          <loc>https://aohk22.github.com/cyberspace-academy/feature-tracking/challenges/</loc>
-         <lastmod>2026-07-01</lastmod>
+         <lastmod>2026-08-19</lastmod>
     </url>
     <url>
          <loc>https://aohk22.github.com/cyberspace-academy/feature-tracking/learning-path/</loc>
-         <lastmod>2026-07-01</lastmod>
+         <lastmod>2026-08-19</lastmod>
+    </url>
+    <url>
+         <loc>https://aohk22.github.com/cyberspace-academy/feature-tracking/payment-processing/</loc>
+         <lastmod>2026-08-19</lastmod>
     </url>
     <url>
          <loc>https://aohk22.github.com/cyberspace-academy/reference/database-schematic/</loc>
-         <lastmod>2026-07-01</lastmod>
+         <lastmod>2026-08-19</lastmod>
     </url>
     <url>
          <loc>https://aohk22.github.com/cyberspace-academy/reference/sitemap/</loc>
-         <lastmod>2026-07-01</lastmod>
+         <lastmod>2026-08-19</lastmod>
     </url>
     <url>
          <loc>https://aohk22.github.com/cyberspace-academy/reference/wireframe/</loc>
-         <lastmod>2026-07-01</lastmod>
+         <lastmod>2026-08-19</lastmod>
     </url>
 </urlset>
