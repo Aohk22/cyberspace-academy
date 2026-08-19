@@ -5,7 +5,7 @@ import tsconfigPaths from 'vite-tsconfig-paths'
 
 export default defineConfig({
 	server: {
-		allowedHosts: ['cyberspace.vub4k4.xyz'],
+		allowedHosts: ['cyberspace.vub4k4.xyz', 'vub4k4.xyz'],
 	},
 	plugins: [tailwindcss(), reactRouter(), tsconfigPaths()],
 })
